@@ -19,7 +19,7 @@ def get_metadata(conf: dict[str, list[Any]]) -> dict[str, Any]:
 class GoogleVertexAIWorkbenchInstanceSingleUserAccess(BaseResourceCheck):
     def __init__(self) -> None:
         name = "Ensure Vertex AI Workbench instances do not use single user JupyterLab access mode"
-        id = "CKV_GCP_150"
+        id = "CKV_GCP_151"
         supported_resources = ("google_workbench_instance",)
         categories = (CheckCategories.IAM,)
         super().__init__(name=name, id=id, categories=categories, supported_resources=supported_resources)

@@ -19,7 +19,7 @@ def get_metadata(conf: dict[str, list[Any]]) -> dict[str, Any]:
 class GoogleVertexAIWorkbenchInstanceRootAccessDisabled(BaseResourceCheck):
     def __init__(self) -> None:
         name = "Ensure Vertex AI Workbench instances have root access disabled"
-        id = "CKV_GCP_148"
+        id = "CKV_GCP_149"
         supported_resources = ("google_workbench_instance",)
         categories = (CheckCategories.GENERAL_SECURITY,)
         super().__init__(name=name, id=id, categories=categories, supported_resources=supported_resources)

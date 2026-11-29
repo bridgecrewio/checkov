@@ -9,7 +9,7 @@ from checkov.terraform.checks.resource.base_resource_value_check import BaseReso
 class GoogleVertexAIWorkbenchInstanceIntegrityMonitoring(BaseResourceValueCheck):
     def __init__(self) -> None:
         name = "Ensure Vertex AI Workbench instances have Integrity Monitoring enabled"
-        id = "CKV_GCP_147"
+        id = "CKV_GCP_148"
         supported_resources = ("google_workbench_instance",)
         categories = (CheckCategories.GENERAL_SECURITY,)
         super().__init__(name=name, id=id, categories=categories, supported_resources=supported_resources)
