@@ -175,6 +175,7 @@ def test_is_matching_loader_git_sources(source_url):
         ("~> 1.0", "1.5.0"),
         ("!= 1.5.0", "1.0.0"),
         (">= 1.0.0, < 3.0.0", "1.5.0"),
+        ("latest", "1.5.0"),
         ("= 2.0.0-alpha1", "2.0.0-alpha1"),
         ("2.0.0-alpha1", "2.0.0-alpha1"),
     ],
