@@ -27,6 +27,10 @@ class TestElasticsearchDomainHA(unittest.TestCase):
             "aws_elasticsearch_domain.fail2",
             "aws_opensearch_domain.fail",
             "aws_opensearch_domain.fail2",
+            "aws_elasticsearch_domain.fail_masters_disabled",
+            "aws_elasticsearch_domain.fail_masters_flag_omitted",
+            "aws_opensearch_domain.fail_masters_disabled",
+            "aws_opensearch_domain.fail_masters_flag_omitted",
         }
 
         passed_check_resources = {c.resource for c in report.passed_checks}
