@@ -6,7 +6,7 @@ class GoogleCloudPostgreSqlLogStatementAppropriate(AbsGoogleCloudSqlDatabaseFlag
     def __init__(self) -> None:
         super().__init__(
             name="Ensure GCP PostgreSQL 'log_statement' flag is set to 'ddl' or 'mod'",
-            id="CKV_GCP_151",
+            id="CKV_GCP_145",
             database_engine="POSTGRES",
             flag_name="log_statement",
             allowed_values=("ddl", "mod"),
