@@ -1,5 +1,7 @@
 pass:
-  - "azurerm_storage_container.storage_container_ok"
-  - "azurerm_storage_container.storage_account_ok_private"
+  - "azurerm_storage_account.storage_account_ok"
+  - "azurerm_storage_account.storage_account_ok_private"
+  - "azurerm_storage_account.storage_account_no_container_ok"
 fail:
-  - "azurerm_storage_container.storage_container_not_ok"
+  - "azurerm_storage_account.storage_account_not_ok"
+  - "azurerm_storage_account.storage_account_no_insights"

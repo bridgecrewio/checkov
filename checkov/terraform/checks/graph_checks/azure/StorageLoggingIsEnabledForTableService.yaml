@@ -5,12 +5,6 @@ metadata:
 definition:
   and:
     - resource_types:
-        - azurerm_storage_table
-      connected_resource_types:
-        - azurerm_storage_account
-      operator:  exists
-      cond_type: connection
-    - resource_types:
         - azurerm_storage_account
       connected_resource_types:
         - azurerm_log_analytics_storage_insights
@@ -24,5 +18,5 @@ definition:
     - cond_type: filter
       attribute: resource_type
       value:
-        - azurerm_storage_table
+        - azurerm_storage_account
       operator: within
