@@ -1,0 +1,33 @@
+---
+- name: Verify nested blocks
+  hosts: all
+  gather_facts: False
+  tasks:
+    - name: Outer guarded workflow
+      block:
+        - name: Inner conditional step group
+          when: true
+          block:
+            - name: Deep step group
+              become: true
+              block:
+                - name: Run inner command
+                  ansible.builtin.debug:
+                    msg: "inside nested block"
+      rescue:
+        - name: Handle error from outer or inner block
+          ansible.builtin.fail:
+            msg: "workflow failed"
+
+    - name: Outer block with always only
+      block:
+        - name: Inner unguarded block
+          when: true
+          block:
+            - name: Run task
+              ansible.builtin.debug:
+                msg: "unguarded"
+      always:
+        - name: Always clean up
+          ansible.builtin.debug:
+            msg: "cleanup complete"
