@@ -129,3 +129,45 @@ resource "azurerm_network_security_group" "ranges" {
     source_address_prefix = "*"
   }
 }
+
+resource "azurerm_network_security_rule" "ssh_ipv4_cidr" {
+  name                        = "example"
+  access                      = "Allow"
+  direction                   = "Inbound"
+  network_security_group_name = "azurerm_network_security_group.example.name"
+  priority                    = 100
+  protocol                    = "Tcp"
+  resource_group_name         = "azurerm_resource_group.example.name"
+
+  destination_port_range = 22
+  source_address_prefix  = "0.0.0.0/0"
+}
+
+resource "azurerm_network_security_rule" "ssh_ipv6_cidr" {
+  name                        = "example"
+  access                      = "Allow"
+  direction                   = "Inbound"
+  network_security_group_name = "azurerm_network_security_group.example.name"
+  priority                    = 100
+  protocol                    = "Tcp"
+  resource_group_name         = "azurerm_resource_group.example.name"
+
+  destination_port_range = 22
+  source_address_prefix  = "::/0"
+}
+
+resource "azurerm_network_security_rule" "ssh_ipv6_prefixes" {
+  name                        = "example"
+  access                      = "Allow"
+  direction                   = "Inbound"
+  network_security_group_name = "azurerm_network_security_group.example.name"
+  priority                    = 100
+  protocol                    = "Tcp"
+  resource_group_name         = "azurerm_resource_group.example.name"
+
+  destination_port_range = 22
+  source_address_prefixes = [
+    "10.0.0.0/16",
+    "::/0"
+  ]
+}
