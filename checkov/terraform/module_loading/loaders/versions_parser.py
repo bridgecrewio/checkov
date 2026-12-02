@@ -5,7 +5,12 @@ from typing import List, Dict, Optional, cast, Callable
 
 from checkov.common.packaging import version
 
-VERSION_REGEX = re.compile(r"^(?P<operator>=|!=|>=|>|<=|<|~>)?\s*(?P<version>[\d.]+-?\w*)$")
+# A leading "v" is allowed and dropped, as Terraform does. The pre-release and build
+# parts follow SemVer, so they may contain dots, e.g. "1.0.0-rc.1".
+VERSION_REGEX = re.compile(
+    r"^(?P<operator>=|!=|>=|>|<=|<|~>)?\s*v?"
+    r"(?P<version>\d+(?:\.\d+)*(?:-[0-9A-Za-z.]+)?(?:\+[0-9A-Za-z.]+)?)$"
+)
 
 
 class VersionConstraint:
