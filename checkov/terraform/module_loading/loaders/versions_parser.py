@@ -25,6 +25,9 @@ class VersionConstraint:
 
     def versions_matching(self, other_version_str: str) -> bool:
         other_version = cast("version.Version", version.parse(other_version_str))
+        # Terraform only selects a pre-release version when it is requested exactly with "="
+        if other_version.is_prerelease and self.operator != "=":
+            return False
         version_matchers: dict[str, Callable[[version.Version], bool]] = {
             "=": lambda other: other == self.version,
             "!=": lambda other: other != self.version,
