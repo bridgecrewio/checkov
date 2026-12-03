@@ -327,6 +327,27 @@ class TestRunnerValid(unittest.TestCase):
         all_checks = report.failed_checks + report.passed_checks
         self.assertFalse(any(c.check_id == custom_check_id for c in all_checks))
 
+    def test_non_string_kind_is_skipped(self):
+        # A YAML file whose kind is a list or dict (for example a non-Kubernetes config
+        # file that happens to use apiVersion/kind/metadata keys) must be skipped as an
+        # invalid definition instead of crashing the whole scan with
+        # TypeError: unhashable type. The valid Service in the same folder must still
+        # be scanned.
+        current_dir = os.path.dirname(os.path.realpath(__file__))
+        scan_dir_path = os.path.join(current_dir, "non_string_kind")
+
+        report = Runner(db_connector=self.db_connector()).run(
+            root_folder=scan_dir_path,
+            runner_filter=RunnerFilter(framework='kubernetes'),
+        )
+
+        self.assertEqual(len(report.parsing_errors), 0)
+        # only the valid Service is a scanned resource
+        self.assertEqual(report.get_summary()["resource_count"], 1)
+        all_checks = report.failed_checks + report.passed_checks
+        self.assertGreater(len(all_checks), 0)
+        self.assertTrue(all(c.resource == "Service.default.web" for c in all_checks))
+
     def tearDown(self):
         registry.checks = self.orig_checks
         get_graph_checks_registry("kubernetes").checks = []

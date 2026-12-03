@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind:
+  - Deployment
+metadata:
+  name: web
+spec:
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.25

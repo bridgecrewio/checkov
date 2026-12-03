@@ -1,6 +1,6 @@
 from operator import itemgetter
 
-from checkov.kubernetes.kubernetes_utils import get_skipped_checks
+from checkov.kubernetes.kubernetes_utils import get_skipped_checks, is_invalid_k8_definition
 
 
 def test_get_skipped_checks():
@@ -122,3 +122,17 @@ def test_get_skipped_checks_ignores_unknown_prefix():
 
     # then
     assert skipped == []
+
+
+def test_is_invalid_k8_definition_non_string_kind():
+    # given
+    base = {"apiVersion": "v1", "metadata": {"name": "web"}}
+
+    # then: any kind that is not a string is invalid, including unhashable values
+    # that would crash dict lookups in the registry and graph builders
+    for kind in (["Service"], {"name": "Service"}, 42, True, None):
+        assert is_invalid_k8_definition({**base, "kind": kind}) is True
+
+    # string kinds stay valid, including the List kind used for item expansion
+    for kind in ("Service", "Pod", "List"):
+        assert is_invalid_k8_definition({**base, "kind": kind}) is False
