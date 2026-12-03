@@ -174,6 +174,12 @@ class Runner(ImageReferencerMixin[None], BaseRunner[_KubernetesDefinitions, _Kub
                 if entity_type == "Kustomization":
                     continue
 
+                # Skip invalid definitions whose kind is not a string (for example a list or dict
+                # from a non-Kubernetes YAML file). They can not match any check, and passing an
+                # unhashable kind to the registry would crash the whole scan.
+                if not isinstance(entity_type, str):
+                    continue
+
                 skipped_checks = get_skipped_checks(entity_conf)
                 results = registry.scan(k8_file, entity_conf, skipped_checks, runner_filter)
 
