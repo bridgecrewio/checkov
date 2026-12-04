@@ -57,12 +57,12 @@ resource "aws_ecs_task_definition" "fail" {
       ]
     },
     {
-      name      = "second"
-      image     = "service-second"
-      cpu       = 10
-      memory    = 256
-      essential = true
-      privilege = true
+      name       = "second"
+      image      = "service-second"
+      cpu        = 10
+      memory     = 256
+      essential  = true
+      privileged = true
       portMappings = [
         {
           containerPort = 443
