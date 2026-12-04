@@ -19,6 +19,9 @@ class TestAPIManagementMinTLS12(unittest.TestCase):
 
         passing_resources = {
             "azurerm_api_management.pass",
+            "azurerm_api_management.pass2",
+            "azurerm_api_management.pass3",
+            "azurerm_api_management.pass4",
         }
 
         failing_resources = {
@@ -27,6 +30,13 @@ class TestAPIManagementMinTLS12(unittest.TestCase):
             "azurerm_api_management.fail3",
             "azurerm_api_management.fail4",
             "azurerm_api_management.fail5",
+            "azurerm_api_management.fail6",
+            "azurerm_api_management.fail7",
+            "azurerm_api_management.fail8",
+            "azurerm_api_management.fail9",
+            "azurerm_api_management.fail10",
+            "azurerm_api_management.fail11",
+            "azurerm_api_management.fail12",
         }
 
         passed_check_resources = {c.resource for c in report.passed_checks}
