@@ -25,6 +25,11 @@ class VersionConstraint:
 
     def versions_matching(self, other_version_str: str) -> bool:
         other_version = cast("version.Version", version.parse(other_version_str))
+        # Terraform selects a pre-release (1.2.0-alpha1, 0.25.0-rc.1, ...) only for an exact
+        # "=" constraint. Range constraints and "!=" ignore pre-releases.
+        # https://developer.hashicorp.com/terraform/language/expressions/version-constraints#specify-a-pre-release-version
+        if other_version.is_prerelease and self.operator != "=":
+            return False
         version_matchers: dict[str, Callable[[version.Version], bool]] = {
             "=": lambda other: other == self.version,
             "!=": lambda other: other != self.version,
