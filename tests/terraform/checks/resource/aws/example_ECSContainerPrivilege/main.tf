@@ -62,7 +62,7 @@ resource "aws_ecs_task_definition" "fail" {
       cpu       = 10
       memory    = 256
       essential = true
-      privilege = true
+      privileged = true
       portMappings = [
         {
           containerPort = 443
@@ -81,4 +81,29 @@ resource "aws_ecs_task_definition" "fail" {
     type       = "memberOf"
     expression = "attribute:ecs.availability-zone in [us-west-2a, us-west-2b]"
   }
+}
+
+resource "aws_ecs_task_definition" "pass_unprivileged" {
+  family = "service"
+  container_definitions = jsonencode([
+    {
+      name       = "first"
+      image      = "service-first"
+      essential  = true
+      privileged = false
+    }
+  ])
+}
+
+# "privilege" is not an ECS container definition field, so it's ignored
+resource "aws_ecs_task_definition" "pass_unknown_key" {
+  family = "service"
+  container_definitions = jsonencode([
+    {
+      name      = "first"
+      image     = "service-first"
+      essential = true
+      privilege = true
+    }
+  ])
 }

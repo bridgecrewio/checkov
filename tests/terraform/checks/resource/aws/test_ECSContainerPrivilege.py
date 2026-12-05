@@ -18,7 +18,9 @@ class TestECSContainerPrivilege(unittest.TestCase):
         summary = report.get_summary()
 
         passing_resources = {
-            "aws_ecs_task_definition.pass"
+            "aws_ecs_task_definition.pass",
+            "aws_ecs_task_definition.pass_unprivileged",
+            "aws_ecs_task_definition.pass_unknown_key",
         }
         failing_resources = {
             "aws_ecs_task_definition.fail"
