@@ -16,6 +16,7 @@ class CodeCategoryType(str, Enum):
 
 CodeCategoryMapping: Dict[str, Union[CodeCategoryType, List[CodeCategoryType]]] = {
     CheckType.ANSIBLE: CodeCategoryType.IAC,
+    CheckType.AI_SKILLS_SCAN: CodeCategoryType.IAC,
     CheckType.ARGO_WORKFLOWS: CodeCategoryType.BUILD_INTEGRITY,
     CheckType.ARM: CodeCategoryType.IAC,
     CheckType.AZURE_PIPELINES: CodeCategoryType.BUILD_INTEGRITY,
