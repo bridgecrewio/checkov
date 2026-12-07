@@ -3777,6 +3777,8 @@ resources_types = {
         "aws_cloudformation_stack",
         "aws_cloudformation_stack_set",
         "aws_cloudfront_distribution",
+        "aws_cloudfront_function",
+        "aws_cloudfront_key_value_store",
         "aws_cloudhsm_v2_cluster",
         "aws_cloudtrail",
         "aws_cloudwatch_event_rule",
