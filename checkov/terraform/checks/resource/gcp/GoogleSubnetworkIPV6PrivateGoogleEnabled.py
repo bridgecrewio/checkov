@@ -19,6 +19,9 @@ NON_WORKLOAD_PURPOSES = (
     "CUSTOM_HARDWARE_LINK",
 )
 
+# Stack types that give the subnet IPv6 addresses. IPV4_ONLY (the default) has none.
+IPV6_STACK_TYPES = ("IPV4_IPV6", "IPV6_ONLY")
+
 
 class GoogleSubnetworkIPV6PrivateGoogleEnabled(BaseResourceValueCheck):
     def __init__(self) -> None:
@@ -35,7 +38,8 @@ class GoogleSubnetworkIPV6PrivateGoogleEnabled(BaseResourceValueCheck):
             return CheckResult.UNKNOWN
 
         stack = conf.get("stack_type")
-        if not stack or (stack and isinstance(stack, list) and stack[0] != "IPV4_IPV6"):
+        # If None then is default (IPV4_ONLY) so policy does not apply
+        if not stack or (isinstance(stack, list) and stack[0] not in IPV6_STACK_TYPES):
             return CheckResult.UNKNOWN
 
         return super().scan_resource_conf(conf)

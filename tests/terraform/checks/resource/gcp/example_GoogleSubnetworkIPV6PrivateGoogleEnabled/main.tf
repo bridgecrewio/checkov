@@ -241,3 +241,51 @@ resource "google_compute_subnetwork" "unresolved_purpose" {
   ipv6_access_type = "EXTERNAL"
   purpose       = var.purpose
 }
+
+# IPV6_ONLY subnets have IPv6 addresses, so they are checked like IPV4_IPV6
+
+resource "google_compute_subnetwork" "pass_ipv6_only_out" {
+  name                       = "ipv6-only-subnetwork"
+  stack_type                 = "IPV6_ONLY"
+  ipv6_access_type           = "INTERNAL"
+  region                     = "us-central1"
+  network                    = google_compute_network.custom-test.id
+  private_ipv6_google_access = "ENABLE_OUTBOUND_VM_ACCESS_TO_GOOGLE"
+}
+
+resource "google_compute_subnetwork" "pass_ipv6_only_bidi" {
+  name                       = "ipv6-only-subnetwork"
+  stack_type                 = "IPV6_ONLY"
+  ipv6_access_type           = "EXTERNAL"
+  region                     = "us-central1"
+  network                    = google_compute_network.custom-test.id
+  purpose                    = "PRIVATE"
+  private_ipv6_google_access = "ENABLE_BIDIRECTIONAL_ACCESS_TO_GOOGLE"
+}
+
+resource "google_compute_subnetwork" "fail_ipv6_only" {
+  name             = "ipv6-only-subnetwork"
+  stack_type       = "IPV6_ONLY"
+  ipv6_access_type = "INTERNAL"
+  region           = "us-central1"
+  network          = google_compute_network.custom-test.id
+}
+
+resource "google_compute_subnetwork" "fail_ipv6_only_disabled" {
+  name                       = "ipv6-only-subnetwork"
+  stack_type                 = "IPV6_ONLY"
+  ipv6_access_type           = "INTERNAL"
+  region                     = "us-central1"
+  network                    = google_compute_network.custom-test.id
+  purpose                    = "PRIVATE"
+  private_ipv6_google_access = "DISABLE_GOOGLE_ACCESS"
+}
+
+resource "google_compute_subnetwork" "unknown_ipv6_only_psc" {
+  name             = "ipv6-only-subnetwork"
+  stack_type       = "IPV6_ONLY"
+  ipv6_access_type = "INTERNAL"
+  region           = "us-central1"
+  network          = google_compute_network.custom-test.id
+  purpose          = "PRIVATE_SERVICE_CONNECT"
+}

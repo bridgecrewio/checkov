@@ -93,3 +93,19 @@ resource "google_compute_subnetwork" "for_each_typed" {
   ipv6_access_type = "EXTERNAL"
   purpose       = each.value.purpose
 }
+
+# IPV6_ONLY via for_each
+
+resource "google_compute_subnetwork" "for_each_ipv6_only" {
+  for_each = {
+    enabled  = "ENABLE_OUTBOUND_VM_ACCESS_TO_GOOGLE"
+    disabled = "DISABLE_GOOGLE_ACCESS"
+  }
+
+  name                       = "example-${each.key}"
+  stack_type                 = "IPV6_ONLY"
+  ipv6_access_type           = "INTERNAL"
+  region                     = "us-central1"
+  network                    = google_compute_network.custom-test.id
+  private_ipv6_google_access = each.value
+}
