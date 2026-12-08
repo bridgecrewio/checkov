@@ -5,8 +5,19 @@ from checkov.common.models.enums import CheckCategories, CheckResult
 from checkov.terraform.checks.resource.base_resource_value_check import BaseResourceValueCheck
 
 # Only workload subnets carry VM traffic worth logging. Proxy-only subnets don't support
-# flow logs; PSC and PRIVATE_NAT subnets host no VMs, so flow logs would capture nothing.
-ENFORCEABLE_PURPOSES = ("PRIVATE", "PRIVATE_RFC_1918")
+# flow logs; PSC, PRIVATE_NAT, PEER_MIGRATION and CUSTOM_HARDWARE_LINK subnets host no VMs,
+# so flow logs would capture nothing. PEER_MIGRATION subnets hold only IP addresses and PSC
+# endpoints, and are switched to PRIVATE (and so checked) once the migration completes.
+# Any other value, including one Checkov can't resolve, is checked, since GCP defaults to PRIVATE.
+NON_WORKLOAD_PURPOSES = (
+    "INTERNAL_HTTPS_LOAD_BALANCER",
+    "REGIONAL_MANAGED_PROXY",
+    "GLOBAL_MANAGED_PROXY",
+    "PRIVATE_SERVICE_CONNECT",
+    "PRIVATE_NAT",
+    "PEER_MIGRATION",
+    "CUSTOM_HARDWARE_LINK",
+)
 
 
 class GoogleSubnetworkLoggingEnabled(BaseResourceValueCheck):
@@ -20,7 +31,7 @@ class GoogleSubnetworkLoggingEnabled(BaseResourceValueCheck):
     def scan_resource_conf(self, conf: Dict[str, List[Any]]) -> CheckResult:
         purpose = conf.get("purpose")
 
-        if purpose and purpose[0] and purpose[0] not in ENFORCEABLE_PURPOSES:
+        if purpose and isinstance(purpose, list) and purpose[0] in NON_WORKLOAD_PURPOSES:
             return CheckResult.UNKNOWN
 
         return super().scan_resource_conf(conf)

@@ -102,3 +102,30 @@ resource "google_compute_subnetwork" "private_nat" {
   network       = "google_compute_network.vpc.id"
   purpose       = "PRIVATE_NAT"
 }
+
+resource "google_compute_subnetwork" "peer_migration" {
+  name          = "example"
+  ip_cidr_range = "10.0.0.0/16"
+  network       = "google_compute_network.vpc.id"
+  purpose       = "PEER_MIGRATION"
+}
+
+resource "google_compute_subnetwork" "custom_hardware_link" {
+  name          = "example"
+  ip_cidr_range = "10.0.0.0/16"
+  network       = "google_compute_network.vpc.id"
+  purpose       = "CUSTOM_HARDWARE_LINK"
+}
+
+# unresolved purpose: no value supplied for var.purpose, so the subnet is checked
+
+variable "purpose" {
+  type = string
+}
+
+resource "google_compute_subnetwork" "unresolved_purpose" {
+  name          = "example-unresolved"
+  ip_cidr_range = "10.5.0.0/24"
+  network       = "google_compute_network.vpc.id"
+  purpose       = var.purpose
+}

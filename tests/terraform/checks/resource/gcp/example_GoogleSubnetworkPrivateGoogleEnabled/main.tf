@@ -110,6 +110,22 @@ resource "google_compute_subnetwork" "unknown5" {
   purpose       = "PRIVATE_NAT"
 }
 
+resource "google_compute_subnetwork" "unknown6" {
+  name          = "peer-migration-subnet"
+  network       = google_compute_network.pike.id
+  region        = "europe-west2"
+  ip_cidr_range = "10.0.3.0/24"
+  purpose       = "PEER_MIGRATION"
+}
+
+resource "google_compute_subnetwork" "unknown7" {
+  name          = "custom-hardware-link-subnet"
+  network       = google_compute_network.pike.id
+  region        = "europe-west2"
+  ip_cidr_range = "10.0.4.0/24"
+  purpose       = "CUSTOM_HARDWARE_LINK"
+}
+
  resource "google_compute_network" "pike" {
    auto_create_subnetworks = false
    name="pike"
@@ -120,3 +136,17 @@ resource "google_compute_subnetwork" "unknown5" {
  provider "google" {
       project="pike-gcp"
  }
+
+# unresolved purpose: no value supplied for var.purpose, so the subnet is checked
+
+variable "purpose" {
+  type = string
+}
+
+resource "google_compute_subnetwork" "unresolved_purpose" {
+  name          = "example-unresolved"
+  ip_cidr_range = "10.5.0.0/24"
+  network       = google_compute_network.pike.id
+  purpose       = var.purpose
+  private_ip_google_access = false
+}
