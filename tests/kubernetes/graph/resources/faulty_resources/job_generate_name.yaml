@@ -1,0 +1,15 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: my-job-
+  namespace: default
+spec:
+  template:
+    metadata:
+      labels:
+        app: my-job
+    spec:
+      containers:
+      - name: runner
+        image: nginx
+      restartPolicy: Never

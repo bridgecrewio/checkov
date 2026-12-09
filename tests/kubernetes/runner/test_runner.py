@@ -327,6 +327,17 @@ class TestRunnerValid(unittest.TestCase):
         all_checks = report.failed_checks + report.passed_checks
         self.assertFalse(any(c.check_id == custom_check_id for c in all_checks))
 
+    def test_runner_does_not_crash_on_malformed_resources(self):
+        # resources with string metadata or only 'generateName' used to crash the whole kubernetes framework
+        scan_dir_path = os.path.join(os.path.dirname(os.path.realpath(__file__)), "malformed_resources")
+
+        report = Runner(db_connector=self.db_connector()).run(
+            root_folder=scan_dir_path,
+            runner_filter=RunnerFilter(framework=['kubernetes'])
+        )
+
+        self.assertEqual(len(report.parsing_errors), 0)
+
     def tearDown(self):
         registry.checks = self.orig_checks
         get_graph_checks_registry("kubernetes").checks = []

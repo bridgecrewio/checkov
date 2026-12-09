@@ -156,12 +156,15 @@ class KubernetesLocalGraph(LocalGraph[KubernetesBlock]):
             return
         if conf.get('kind') in SUPPORTED_POD_CONTAINERS_TYPES:
             # means this is a Pod resource nested in a supported template container resource
-            template[PARENT_RESOURCE_ID_KEY_NAME] = get_resource_id(conf)
-            metadata = conf.get('metadata', {})
-            if not metadata:
+            parent_resource_id = get_resource_id(conf)
+            metadata = conf.get('metadata')
+            if not parent_resource_id or not isinstance(metadata, dict):
                 # resource does not contain all required fields and can not be associated with the pod
+                # (e.g. missing/invalid metadata, or only 'generateName' without 'name' and 'labels')
                 all_resources.append(conf)
                 return
+
+            template[PARENT_RESOURCE_ID_KEY_NAME] = parent_resource_id
 
             parent_name = metadata.get('name', "")
             template[PARENT_RESOURCE_KEY_NAME] = parent_name
