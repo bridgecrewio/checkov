@@ -40,9 +40,10 @@ class GKEMetadataServerIsEnabled(BaseResourceCheck):
 
     def get_evaluated_keys(self):
         return [
-                "enable_autopilot",
-                "node_config/[0]/workload_metadata_config/[0]/mode",
-                "node_config/[0]/workload_metadata_config/[0]/node_metadata",
-            ]
+            "enable_autopilot",
+            "node_config/[0]/workload_metadata_config/[0]/mode",
+            "node_config/[0]/workload_metadata_config/[0]/node_metadata",
+        ]
+
 
 check = GKEMetadataServerIsEnabled()

@@ -39,9 +39,10 @@ class GKENetworkPolicyEnabled(BaseResourceCheck):
 
     def get_evaluated_keys(self):
         return [
-                "enable_autopilot",
-                "datapath_provider",
-                "network_policy/[0]/enabled",
-            ]
+            "enable_autopilot",
+            "datapath_provider",
+            "network_policy/[0]/enabled",
+        ]
+
 
 check = GKENetworkPolicyEnabled()
