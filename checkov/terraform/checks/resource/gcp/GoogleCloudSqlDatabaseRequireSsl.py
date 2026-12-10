@@ -1,7 +1,8 @@
 from checkov.common.models.enums import CheckCategories, CheckResult
 from checkov.terraform.checks.resource.base_resource_check import BaseResourceCheck
 
-DEFAULT_ALLOWED_SSL_MODES = ["TRUSTED_CLIENT_CERTIFICATE_REQUIRED","ENCRYPTED_ONLY"]
+DEFAULT_ALLOWED_SSL_MODES = ["TRUSTED_CLIENT_CERTIFICATE_REQUIRED", "ENCRYPTED_ONLY"]
+
 
 class GoogleCloudSqlDatabaseRequireSsl(BaseResourceCheck):
     def __init__(self):
