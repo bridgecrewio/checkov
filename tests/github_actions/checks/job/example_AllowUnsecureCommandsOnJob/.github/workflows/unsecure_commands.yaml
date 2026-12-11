@@ -1,0 +1,41 @@
+name: unsecure-commands
+
+on: push
+
+jobs:
+  fail-bool:
+    runs-on: ubuntu-latest
+    env:
+      ACTIONS_ALLOW_UNSECURE_COMMANDS: true
+    steps:
+      - run: echo "fail"
+  fail-string:
+    runs-on: ubuntu-latest
+    env:
+      ACTIONS_ALLOW_UNSECURE_COMMANDS: "true"
+    steps:
+      - run: echo "fail"
+  pass-bool:
+    runs-on: ubuntu-latest
+    env:
+      ACTIONS_ALLOW_UNSECURE_COMMANDS: false
+    steps:
+      - run: echo "pass"
+  pass-string:
+    runs-on: ubuntu-latest
+    env:
+      ACTIONS_ALLOW_UNSECURE_COMMANDS: "false"
+    steps:
+      - run: echo "pass"
+  pass-string-capital:
+    runs-on: ubuntu-latest
+    env:
+      ACTIONS_ALLOW_UNSECURE_COMMANDS: "False"
+    steps:
+      - run: echo "pass"
+  pass-string-zero:
+    runs-on: ubuntu-latest
+    env:
+      ACTIONS_ALLOW_UNSECURE_COMMANDS: "0"
+    steps:
+      - run: echo "pass"
