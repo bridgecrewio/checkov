@@ -32,7 +32,9 @@ class ReferenceLatestTag(BaseDockerfileCheck):
                     base_image = multi_stage[1]
                     stages.append(multi_stage[2])
 
-            if ":" not in base_image and base_image not in stages and base_image != "scratch":
+            # a colon before the last "/" belongs to a registry port, not to the tag
+            image_name = base_image.rsplit("/", 1)[-1]
+            if ":" not in image_name and base_image not in stages and base_image != "scratch":
                 return CheckResult.FAILED, [content]
             elif base_image.endswith(":latest"):
                 return CheckResult.FAILED, [content]
