@@ -7,6 +7,9 @@ from checkov.common.models.enums import CheckResult
 from checkov.github_actions.checks.base_github_action_check import BaseGithubActionsCheck
 from checkov.yaml_doc.enums import BlockType
 
+# the runner treats these string values as false
+DISABLED_VALUES = ("false", "0", "$false", "")
+
 
 class AllowUnsecureCommandsOnJob(BaseGithubActionsCheck):
     def __init__(self) -> None:
@@ -28,7 +31,10 @@ class AllowUnsecureCommandsOnJob(BaseGithubActionsCheck):
 
         if not isinstance(env_variables, dict):
             return CheckResult.UNKNOWN, conf
-        if env_variables.get("ACTIONS_ALLOW_UNSECURE_COMMANDS", False):
+        value = env_variables.get("ACTIONS_ALLOW_UNSECURE_COMMANDS", False)
+        if isinstance(value, str) and value.strip().lower() in DISABLED_VALUES:
+            return CheckResult.PASSED, conf
+        if value:
             return CheckResult.FAILED, conf
         return CheckResult.PASSED, conf
 
