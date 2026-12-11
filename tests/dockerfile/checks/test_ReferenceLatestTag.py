@@ -22,11 +22,13 @@ class TestReferenceLatestTag(unittest.TestCase):
             "/success_scratch/Dockerfile.FROM",
             "/success_multi_stage_scratch/Dockerfile.FROM",
             "/success_multi_stage_platform/Dockerfile.FROM",
+            "/success_registry_port/Dockerfile.FROM",
         }
         
         failing_resources = {
             "/failure_default_version_tag/Dockerfile.FROM",
             "/failure_latest_version_tag/Dockerfile.FROM",
+            "/failure_registry_port_default_version_tag/Dockerfile.FROM",
         }
 
         passed_check_resources = set([c.resource for c in report.passed_checks])
