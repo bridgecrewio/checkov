@@ -361,3 +361,62 @@ resource "aws_security_group" "pass_self2" {
     }
   ]
 }
+
+resource "aws_security_group" "fail_self_then_open" {
+  name   = "sg-self-then-open"
+  vpc_id = aws_vpc.main.id
+
+  ingress {
+    from_port = 0
+    to_port   = 0
+    protocol  = "-1"
+    self      = true
+  }
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "fail_all_protocol_ipv4" {
+  security_group_id = aws_security_group.example.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "fail_all_protocol_ipv6" {
+  security_group_id = aws_security_group.example.id
+  cidr_ipv6         = "::/0"
+  ip_protocol       = "-1"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "fail_ipv6" {
+  security_group_id = aws_security_group.example.id
+  cidr_ipv6         = "::/0"
+  from_port         = 22
+  ip_protocol       = "tcp"
+  to_port           = 22
+}
+
+resource "aws_vpc_security_group_ingress_rule" "pass_ipv6" {
+  security_group_id = aws_security_group.example.id
+  cidr_ipv6         = "2001:db8::/32"
+  from_port         = 22
+  ip_protocol       = "tcp"
+  to_port           = 22
+}
+
+resource "aws_vpc_security_group_ingress_rule" "pass_referenced_sg" {
+  security_group_id            = aws_security_group.example.id
+  referenced_security_group_id = aws_security_group.other.id
+  ip_protocol                  = "-1"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "pass_prefix_list" {
+  security_group_id = aws_security_group.example.id
+  prefix_list_id    = "pl-123456"
+  ip_protocol       = "-1"
+}

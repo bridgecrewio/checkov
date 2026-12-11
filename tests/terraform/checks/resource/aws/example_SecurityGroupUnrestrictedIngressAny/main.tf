@@ -86,3 +86,21 @@ resource "aws_vpc_security_group_ingress_rule" "fail" {
   ip_protocol = "tcp"
   to_port     = -1
 }
+
+resource "aws_vpc_security_group_ingress_rule" "fail_all_protocol_ipv4" {
+  security_group_id = aws_security_group.example.id
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "fail_all_protocol_ipv6" {
+  security_group_id = aws_security_group.example.id
+  cidr_ipv6         = "::/0"
+  ip_protocol       = "-1"
+}
+
+resource "aws_vpc_security_group_ingress_rule" "pass_all_protocol_private" {
+  security_group_id = aws_security_group.example.id
+  cidr_ipv4         = "10.0.0.0/8"
+  ip_protocol       = "-1"
+}
