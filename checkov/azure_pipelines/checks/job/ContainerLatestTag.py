@@ -24,16 +24,20 @@ class ContainerLatestTag(BaseAzurePipelinesCheck):
         if container and isinstance(container, dict):
             container = container.get('image')
         if container and isinstance(container, str):
-            if ":" in container:
-                # some image tag
-                if container.split(":")[1] == "latest":
-                    # latest image tag
-                    return CheckResult.FAILED, conf
-            elif "@" not in container:
+            if "@" in container:
+                # image digest
+                return CheckResult.PASSED, conf
+
+            # a colon before the last "/" belongs to a registry port, not to the tag
+            image_name = container.rsplit("/", 1)[-1]
+            if ":" not in image_name:
                 # no image tag
                 return CheckResult.FAILED, conf
+            if image_name.split(":", 1)[1] == "latest":
+                # latest image tag
+                return CheckResult.FAILED, conf
 
-            # image tag is either not latest or a digest
+            # image tag is not latest
             return CheckResult.PASSED, conf
 
         return CheckResult.UNKNOWN, conf
