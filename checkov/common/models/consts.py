@@ -18,7 +18,7 @@ SUPPORTED_PACKAGE_FILES = {
     "Pipfile",
     "Pipfile.lock",
 }
-SUPPORTED_FILES = SUPPORTED_PACKAGE_FILES.union({"Dockerfile"})
+SUPPORTED_FILES = SUPPORTED_PACKAGE_FILES.union({"Dockerfile", "Containerfile"})
 
 DEPENDENCY_TREE_SUPPORTED_FILES = {"yarn.lock", "Gemfile", "Gemfile.lock", "go.mod", "paket.dependencies", "paket.lock", "packages.config", "composer.json", "composer.lock"}
 
