@@ -415,6 +415,16 @@ resource "aws_vpc_security_group_ingress_rule" "pass_referenced_sg" {
   ip_protocol                  = "-1"
 }
 
+resource "aws_security_group_rule" "fail_self_with_open_cidr" {
+  type              = "ingress"
+  from_port         = 22
+  to_port           = 22
+  protocol          = "tcp"
+  self              = true
+  cidr_blocks       = ["0.0.0.0/0"]
+  security_group_id = aws_security_group.bar-sg.id
+}
+
 resource "aws_vpc_security_group_ingress_rule" "pass_prefix_list" {
   security_group_id = aws_security_group.example.id
   prefix_list_id    = "pl-123456"

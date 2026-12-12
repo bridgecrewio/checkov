@@ -43,8 +43,6 @@ class AbsSecurityGroupUnrestrictedIngress(BaseResourceCheck):
             for ingress_rule in ingress_conf:
                 for rule in force_list(ingress_rule):
                     if isinstance(rule, dict):
-                        if self.check_self(rule):
-                            continue
                         if self.contains_violation(rule):
                             self.evaluated_keys = [
                                 f'ingress/[{ingress_conf.index(ingress_rule)}]/from_port',
@@ -59,8 +57,6 @@ class AbsSecurityGroupUnrestrictedIngress(BaseResourceCheck):
         if 'type' in conf:  # This means it's an SG_rule resource.
             type = force_list(conf['type'])[0]
             if type == 'ingress':
-                if self.check_self(conf):
-                    return CheckResult.PASSED
                 self.evaluated_keys = ['from_port', 'to_port', 'cidr_blocks', 'ipv6_cidr_blocks']
                 if self.contains_violation(conf):
                     return CheckResult.FAILED
@@ -108,6 +104,7 @@ class AbsSecurityGroupUnrestrictedIngress(BaseResourceCheck):
             if any(ip in ('::/0', '0000:0000:0000:0000:0000:0000:0000:0000/0') for ip in ipv6_cidr_blocks):
                 return True
             if not ipv6_cidr_blocks and not cidr_blocks \
+                    and not self.check_self(conf) \
                     and conf.get('security_groups') is None \
                     and conf.get('source_security_group_id') is None \
                     and conf.get('referenced_security_group_id') is None:
