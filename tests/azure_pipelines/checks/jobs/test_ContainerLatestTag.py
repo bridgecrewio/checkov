@@ -18,12 +18,15 @@ def test_examples():
     passing_resources = {
         f"jobs[1](PassTag)",
         f"stages[0](Example).jobs[1](PassDigest)",
+        f"jobs[5](PassRegistryPortTag)",
     }
 
     failing_resources = {
         f"jobs[0](FailLatestTag)",
         f"stages[0](Example).jobs[0](FailNoTag)",
-        f"jobs[2](FailAnotherLatestTag)"
+        f"jobs[2](FailAnotherLatestTag)",
+        f"jobs[3](FailRegistryPortNoTag)",
+        f"jobs[4](FailRegistryPortLatestTag)",
     }
 
     passed_check_resources = {c.resource for c in report.passed_checks}

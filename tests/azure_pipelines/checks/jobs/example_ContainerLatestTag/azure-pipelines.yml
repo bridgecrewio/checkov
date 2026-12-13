@@ -57,3 +57,29 @@ jobs:
   steps:
     - script: printenv
 
+- job: FailRegistryPortNoTag
+  pool:
+    vmImage: 'ubuntu-18.04'
+
+  container: myregistry.example.com:5000/ubuntu
+
+  steps:
+    - script: printenv
+
+- job: FailRegistryPortLatestTag
+  pool:
+    vmImage: 'ubuntu-18.04'
+
+  container: myregistry.example.com:5000/ubuntu:latest
+
+  steps:
+    - script: printenv
+
+- job: PassRegistryPortTag
+  pool:
+    vmImage: 'ubuntu-18.04'
+
+  container: myregistry.example.com:5000/ubuntu:20.04
+
+  steps:
+    - script: printenv
