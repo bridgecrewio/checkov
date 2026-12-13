@@ -154,7 +154,7 @@ class KubernetesLocalGraph(LocalGraph[KubernetesBlock]):
         if is_invalid_k8_pod_definition(template):
             all_resources.append(conf)
             return
-        if conf.get('kind') in SUPPORTED_POD_CONTAINERS_TYPES:
+        if isinstance(conf.get('kind'), str) and conf.get('kind') in SUPPORTED_POD_CONTAINERS_TYPES:
             # means this is a Pod resource nested in a supported template container resource
             template[PARENT_RESOURCE_ID_KEY_NAME] = get_resource_id(conf)
             metadata = conf.get('metadata', {})

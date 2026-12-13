@@ -212,7 +212,7 @@ def is_invalid_k8_definition(definition: Dict[str, Any]) -> bool:
         not isinstance(definition, dict)
         or 'apiVersion' not in definition.keys()
         or 'kind' not in definition.keys()
-        or isinstance(definition.get("kind"), int)
+        or not isinstance(definition.get("kind"), str)
         or not isinstance(definition.get('metadata'), dict)
     )
 
