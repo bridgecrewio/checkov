@@ -27,13 +27,16 @@ class TestGoogleComputeFirewallUnrestrictedIngress22(unittest.TestCase):
             "google_compute_firewall.allow_multiple",
             "google_compute_firewall.allow_http_int",
             "google_compute_firewall.allow_all",
+            # the second "allow_null" block sets source_ranges = null, which
+            # leaves the GCP default source of 0.0.0.0/0 in place
+            "google_compute_firewall.allow_null",
         }
 
         passed_check_resources = {c.resource for c in report.passed_checks}
         failed_check_resources = {c.resource for c in report.failed_checks}
 
         self.assertEqual(summary["passed"], 3)
-        self.assertEqual(summary["failed"], 3)
+        self.assertEqual(summary["failed"], 4)
         self.assertEqual(summary["skipped"], 0)
         self.assertEqual(summary["parsing_errors"], 0)
         self.assertEqual(summary["resource_count"], 7)  # 1 unknown
