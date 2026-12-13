@@ -105,7 +105,7 @@ setup(
         "license-expression<31.0.0,>=30.1.0",
         "rustworkx>=0.13.0,<1.0.0",
         "pydantic>=2.0.0,<3.0.0",
-        "asteval==1.0.6",
+        "asteval==1.0.9",
         "bc-detect-secrets==1.5.55",
         "urllib3>=1.26.20",
         "bc-python-hcl2==0.4.5",
