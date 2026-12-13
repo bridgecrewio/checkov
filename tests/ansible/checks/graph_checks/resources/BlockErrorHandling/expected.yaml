@@ -1,6 +1,12 @@
 pass:
   - "block.Handle the error"
+  - "block.Outer guarded workflow"
+  - "block.Inner conditional step group"
+  - "block.Deep step group"
 fail:
   - "block.Install, configure, and start Apache"
+  - "block.Outer block with always only"
+  - "block.Inner unguarded block"
 evaluated_keys:
   - "rescue"
+  - "enclosing_block_rescue"
