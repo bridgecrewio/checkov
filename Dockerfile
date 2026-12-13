@@ -1,5 +1,10 @@
 FROM python:3.11-slim
 
+# openssh-client is only needed to download Terraform modules from git over
+# SSH (git@... / git::ssh:// sources). Build with --build-arg INSTALL_SSH=false
+# for an image without an SSH client, e.g. when scanning only local files.
+ARG INSTALL_SSH=true
+
 ENV RUN_IN_DOCKER=True
 
 RUN set -eux; \
@@ -9,8 +14,10 @@ RUN set -eux; \
             ca-certificates \
             git \
             curl \
-            openssh-client \
     ; \
+    if [ "$INSTALL_SSH" = "true" ]; then \
+        apt-get install -y --no-install-recommends openssh-client; \
+    fi; \
     \
     pip install setuptools==78.1.1 urllib3==2.2.2;  \
     curl -fL --retry 5 --retry-all-errors --retry-delay 3 -sSo get_helm.sh https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3; \
