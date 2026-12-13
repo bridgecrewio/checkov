@@ -20,9 +20,10 @@ class DefaultServiceAccountBinding(BaseK8Check):
     def scan_spec_conf(self, conf: dict[str, Any]) -> CheckResult:
         if "subjects" in conf and isinstance(conf["subjects"], list):
             for subject in conf["subjects"]:
-                if subject["kind"] == "ServiceAccount":
-                    if subject["name"] == "default":
-                        return CheckResult.FAILED
+                if not isinstance(subject, dict):
+                    continue
+                if subject.get("kind") == "ServiceAccount" and subject.get("name") == "default":
+                    return CheckResult.FAILED
         return CheckResult.PASSED
 
 
