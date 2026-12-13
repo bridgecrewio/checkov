@@ -49,9 +49,24 @@ class TestRunnerValid(unittest.TestCase):
         runner = Runner(db_connector=self.db_connector())
         report = runner.run(root_folder=valid_dir_path, external_checks_dir=None,
                             runner_filter=RunnerFilter(framework='all'))
-        self.assertEqual(len(report.resources), 2)
+        self.assertEqual(len(report.resources), 4)
         self.assertEqual(len([file for file in report.resources if 'Dockerfile.prod' in file]), 1)
         self.assertEqual(len([file for file in report.resources if 'prod.dockerfile' in file]), 1)
+        self.assertEqual(len([file for file in report.resources if 'Containerfile.prod' in file]), 1)
+        self.assertEqual(len([file for file in report.resources if 'prod.containerfile' in file]), 1)
+
+    def test_runner_containerfile(self):
+        current_dir = os.path.dirname(os.path.realpath(__file__))
+        valid_dir_path = current_dir + "/resources/containerfile"
+        runner = Runner(db_connector=self.db_connector())
+        report = runner.run(root_folder=valid_dir_path, external_checks_dir=None,
+                            runner_filter=RunnerFilter(framework='all', checks=['CKV_DOCKER_1']))
+        self.assertEqual(len(report.resources), 2)
+        self.assertEqual(len(report.failed_checks), 1)
+        self.assertEqual(report.failed_checks[0].file_path, "/Containerfile")
+        self.assertEqual(len(report.passed_checks), 1)
+        self.assertEqual(report.passed_checks[0].file_path, "/Containerfile.prod")
+        self.assertEqual(report.parsing_errors, [])
 
     def test_runner_failing_check(self):
         current_dir = os.path.dirname(os.path.realpath(__file__))
