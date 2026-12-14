@@ -19,6 +19,7 @@ import configargparse
 from urllib3.exceptions import MaxRetryError
 
 import checkov.logging_init  # noqa  # should be imported before the others to ensure correct logging setup
+from checkov.ai_skills_scan.runner import Runner as ai_skills_scan_runner
 from checkov.ansible.runner import Runner as ansible_runner
 from checkov.argo_workflows.runner import Runner as argo_workflows_runner
 from checkov.arm.runner import Runner as arm_runner
@@ -104,6 +105,7 @@ _VERIFICATION_FAILURE_INLINE_LIMIT = 20
 
 # sca package runner added during the run method
 DEFAULT_RUNNERS: "list[BaseRunner[Any, Any, Any]]" = [
+    ai_skills_scan_runner(),
     tf_graph_runner(),
     cfn_runner(),
     k8_runner(),

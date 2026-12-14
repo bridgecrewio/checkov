@@ -146,6 +146,7 @@ setup(
             "python/*.yaml",
             "typescript/*.yaml",
         ],
+        "checkov.ai_skills_scan": ["policies.json"],
     },
     scripts=["bin/checkov", "bin/checkov.cmd"],
     long_description=long_description,
