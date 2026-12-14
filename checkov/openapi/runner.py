@@ -59,6 +59,9 @@ class Runner(YamlRunner, JsonRunner):
                 return parsed_file  # type:ignore[return-value]  # is_valid checks for being not empty
         except ValueError:
             logger.debug(f"Could not parse {f}, skipping file", exc_info=True)
+        except OSError:
+            # e.g. a broken symlink or a file without read permissions
+            logger.warning(f"Could not read {f}, skipping file", exc_info=True)
         return None
 
     def get_start_end_lines(
