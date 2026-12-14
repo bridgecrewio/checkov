@@ -345,7 +345,7 @@ resource "aws_security_group" "not_self" {
   }
 }
 
-resource "aws_security_group" "pass_self2" {
+resource "aws_security_group" "fail_self_with_open_cidr" {
   description = "SG with inline rules"
   ingress = [
     {
@@ -423,6 +423,31 @@ resource "aws_security_group_rule" "fail_self_with_open_cidr" {
   self              = true
   cidr_blocks       = ["0.0.0.0/0"]
   security_group_id = aws_security_group.bar-sg.id
+}
+
+resource "aws_security_group" "fail_prefix_list_with_open_cidr" {
+  name   = "sg-prefix-list-open"
+  vpc_id = aws_vpc.main.id
+
+  ingress {
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    prefix_list_ids = ["pl-123"]
+    cidr_blocks     = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_security_group" "pass_prefix_list" {
+  name   = "sg-prefix-list-only"
+  vpc_id = aws_vpc.main.id
+
+  ingress {
+    from_port       = 22
+    to_port         = 22
+    protocol        = "tcp"
+    prefix_list_ids = ["pl-123"]
+  }
 }
 
 resource "aws_vpc_security_group_ingress_rule" "pass_prefix_list" {

@@ -34,6 +34,7 @@ class TestSecurityGroupUnrestrictedIngress22(unittest.TestCase):
             "aws_vpc_security_group_ingress_rule.pass_ipv6",
             "aws_vpc_security_group_ingress_rule.pass_referenced_sg",
             "aws_vpc_security_group_ingress_rule.pass_prefix_list",
+            "aws_security_group.pass_prefix_list",
             "aws_security_group.pass_self",
         }
 
@@ -44,7 +45,8 @@ class TestSecurityGroupUnrestrictedIngress22(unittest.TestCase):
             "aws_security_group.fail4",
             "aws_security_group.fail-ipv6",
             "aws_security_group.fail_self_then_open",
-            "aws_security_group.pass_self2",
+            "aws_security_group.fail_self_with_open_cidr",
+            "aws_security_group.fail_prefix_list_with_open_cidr",
             "aws_security_group_rule.fail",
             "aws_security_group_rule.fail_self_with_open_cidr",
             "aws_vpc_security_group_ingress_rule.fail",

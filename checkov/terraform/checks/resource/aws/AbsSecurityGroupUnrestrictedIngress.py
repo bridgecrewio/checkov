@@ -79,8 +79,7 @@ class AbsSecurityGroupUnrestrictedIngress(BaseResourceCheck):
             to_port = 65535
 
         prefix_list_ids = conf.get('prefix_list_ids') or conf.get('prefix_list_id')
-        if prefix_list_ids and prefix_list_ids != [[]]:
-            return False
+        has_prefix_list = bool(prefix_list_ids and prefix_list_ids not in ([[]], [None]))
 
         if (from_port is not None and to_port is not None and (from_port <= self.port <= to_port)) or (
             str(protocol) == '-1'
@@ -105,6 +104,7 @@ class AbsSecurityGroupUnrestrictedIngress(BaseResourceCheck):
                 return True
             if not ipv6_cidr_blocks and not cidr_blocks \
                     and not self.check_self(conf) \
+                    and not has_prefix_list \
                     and conf.get('security_groups') is None \
                     and conf.get('source_security_group_id') is None \
                     and conf.get('referenced_security_group_id') is None:
