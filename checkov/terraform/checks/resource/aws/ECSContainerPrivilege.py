@@ -24,15 +24,15 @@ class ECSContainerPrivilege(BaseResourceCheck):
             containers = container_definitions[0]
             if containers and isinstance(containers, list):
                 for idx, container in enumerate(containers):
-                    if isinstance(container, dict) and container.get("privilege"):
-                        self.evaluated_keys = [f"container_definitions/[0]/[{idx}]/privilege"]
+                    if isinstance(container, dict) and container.get("privileged"):
+                        self.evaluated_keys = [f"container_definitions/[0]/[{idx}]/privileged"]
                         return CheckResult.FAILED
                 return CheckResult.PASSED
             elif isinstance(containers, dict):
                 # TF plan file case
                 for idx, container in enumerate(container_definitions):
-                    if isinstance(container, dict) and container.get("privilege"):
-                        self.evaluated_keys = [f"container_definitions/[{idx}]/privilege"]
+                    if isinstance(container, dict) and container.get("privileged"):
+                        self.evaluated_keys = [f"container_definitions/[{idx}]/privileged"]
                         return CheckResult.FAILED
                 return CheckResult.PASSED
 
