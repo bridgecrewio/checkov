@@ -319,6 +319,11 @@ class TerraformLocalGraph(LocalGraph[TerraformBlock]):
                     attribute_key, vertex.attributes, attribute_is_leaf
             ):
                 continue
+            # a variable/output description is a literal string (Terraform rejects interpolation there),
+            # so any resource name found in it is prose, not a reference. Edges built from it can close
+            # cycles that stop variable rendering early (#7765).
+            if attribute_key == "description" and vertex.block_type in (BlockType.VARIABLE, BlockType.OUTPUT):
+                continue
             referenced_vertices = get_referenced_vertices_in_value(
                 value=attribute_value,
                 aliases=aliases,
