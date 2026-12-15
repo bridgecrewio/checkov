@@ -1,4 +1,4 @@
-from typing import Union, List, Dict, Any
+from typing import Union, List, Dict, Any, Optional, Tuple
 
 from checkov.common.models.enums import CheckResult, CheckCategories
 from checkov.terraform.checks.resource.base_resource_value_check import BaseResourceCheck
@@ -10,11 +10,13 @@ PORT_RANGE = re.compile(r"\d+-\d+")
 
 
 class NSGRulePortAccessRestricted(BaseResourceCheck):
-    def __init__(self, name: str, check_id: str, port: int) -> None:
+    def __init__(self, name: str, check_id: str, port: int, protocols: Optional[Tuple[str, ...]] = None) -> None:
         supported_resources = ("azurerm_network_security_rule", "azurerm_network_security_group")
         categories = (CheckCategories.NETWORKING,)
         super().__init__(name=name, id=check_id, categories=categories, supported_resources=supported_resources)
         self.port = port
+        # protocols that make the rule match, in lower case; "*" (any protocol) always matches
+        self.protocols = tuple(p.lower() for p in (protocols or ("tcp",))) + ("*",)
 
     def is_port_in_range(self, ports: Union[int, str, List[Union[int, str]]]) -> bool:
         for range in force_list(ports):
@@ -53,7 +55,7 @@ class NSGRulePortAccessRestricted(BaseResourceCheck):
                 and direction
                 and direction[0].lower() == "inbound"
                 and protocol
-                and protocol[0].lower() in ("tcp", "*")
+                and protocol[0].lower() in self.protocols
                 and (
                     (
                         destination_port_range

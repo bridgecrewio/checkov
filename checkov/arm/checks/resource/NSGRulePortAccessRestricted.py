@@ -1,5 +1,5 @@
 import re
-from typing import Union, Dict, Any
+from typing import Union, Dict, Any, Optional, Tuple
 
 from checkov.common.models.enums import CheckResult, CheckCategories
 from checkov.arm.base_resource_check import BaseResourceCheck
@@ -12,7 +12,7 @@ PORT_RANGE = re.compile(r"\d+-\d+")
 
 
 class NSGRulePortAccessRestricted(BaseResourceCheck):
-    def __init__(self, name: str, check_id: str, port: int) -> None:
+    def __init__(self, name: str, check_id: str, port: int, protocols: Optional[Tuple[str, ...]] = None) -> None:
         supported_resources = (
             "Microsoft.Network/networkSecurityGroups",
             "Microsoft.Network/networkSecurityGroups/securityRules",
@@ -20,6 +20,8 @@ class NSGRulePortAccessRestricted(BaseResourceCheck):
         categories = (CheckCategories.NETWORKING,)
         super().__init__(name=name, id=check_id, categories=categories, supported_resources=supported_resources)
         self.port = port
+        # protocols that make the rule match, in lower case; "*" (any protocol) always matches
+        self.protocols = tuple(p.lower() for p in (protocols or ("tcp",))) + ("*",)
 
     def is_port_in_range(self, port_range: Union[int, str]) -> bool:
         port_range_str = str(port_range)
@@ -46,7 +48,8 @@ class NSGRulePortAccessRestricted(BaseResourceCheck):
                 if "properties" in rule:
                     if "access" in rule["properties"] and rule["properties"]["access"].lower() == "allow":
                         if "direction" in rule["properties"] and rule["properties"]["direction"].lower() == "inbound":
-                            if "protocol" in rule["properties"] and rule["properties"]["protocol"].lower() in ("tcp", "*"):
+                            protocol = rule["properties"].get("protocol")
+                            if protocol and protocol.lower() in self.protocols:
                                 if "destinationPortRanges" in rule["properties"]:
                                     portRanges.extend(rule["properties"]["destinationPortRanges"])
                                 if "destinationPortRange" in rule["properties"]:
