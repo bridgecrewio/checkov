@@ -19,7 +19,10 @@ class RootUser(BaseDockerfileCheck):
 
     def scan_resource_conf(self, conf: list[_Instruction]) -> tuple[CheckResult, list[_Instruction] | None]:
         last_user = conf[-1]
-        if last_user["value"] == "root":
+        # USER accepts "user", "uid", "user:group" or "uid:gid"; the user/uid is
+        # everything before the first colon. Root is the name "root" or UID 0.
+        username = last_user["value"].split(":", 1)[0].strip()
+        if username in ("root", "0"):
             return CheckResult.FAILED, [last_user]
 
         return CheckResult.PASSED, [last_user]
