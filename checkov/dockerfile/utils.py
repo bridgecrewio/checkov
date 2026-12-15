@@ -21,6 +21,71 @@ DOCKERFILE_ENDLINE: Literal["endline"] = "endline"
 DOCKERFILE_VALUE: Literal["value"] = "value"
 
 
+def _parse_from_instruction(value: str) -> tuple[str, str | None]:
+    """Returns the base image and stage alias (lowercased) of a FROM value."""
+    tokens = value.split()
+    index = 0
+    while index < len(tokens) and tokens[index].startswith("--"):
+        # FROM flags (for example --platform=linux/amd64) precede the image name
+        index += 1 if "=" in tokens[index] else 2
+    if index >= len(tokens):
+        return "", None
+    base_image = tokens[index]
+    alias = None
+    if len(tokens) >= index + 3 and tokens[index + 1].lower() == "as":
+        alias = tokens[index + 2].lower()
+    return base_image, alias
+
+
+def get_final_stage_user(conf: dict[str, list[_Instruction]]) -> _Instruction | None:
+    """Returns the USER instruction that determines the final image's user.
+
+    Only the last stage runs, so a USER set in an earlier (builder) stage
+    does not count, unless the final stage builds FROM that stage and
+    inherits its user. Inheritance is followed transitively through stage
+    aliases, which Docker matches case-insensitively.
+    """
+    instructions = [
+        instruction
+        for name, grouped in conf.items()
+        if name != COMMENT_INSTRUCTION
+        for instruction in grouped
+    ]
+    instructions.sort(key=lambda instruction: instruction[DOCKERFILE_STARTLINE])
+
+    # each stage is (base image, alias, USER instructions in order)
+    stages: list[tuple[str, str | None, list[_Instruction]]] = []
+    for instruction in instructions:
+        if instruction["instruction"] == "FROM":
+            base_image, alias = _parse_from_instruction(instruction[DOCKERFILE_VALUE])
+            stages.append((base_image, alias, []))
+        elif instruction["instruction"] == "USER" and stages:
+            stages[-1][2].append(instruction)
+
+    if not stages:
+        # no FROM at all: keep the previous behaviour and count any USER
+        users = conf.get("USER") or []
+        return users[-1] if users else None
+
+    def resolve(stage_index: int) -> _Instruction | None:
+        base_image, _, users = stages[stage_index]
+        if users:
+            return users[-1]
+        # no USER of its own: inherit from the referenced earlier stage, if any
+        for earlier in range(stage_index - 1, -1, -1):
+            if stages[earlier][1] is not None and stages[earlier][1] == base_image.lower():
+                return resolve(earlier)
+        return None
+
+    return resolve(len(stages) - 1)
+
+
+def is_root_user(value: str) -> bool:
+    """Returns True for every spelling of the root user: root, 0, root:root, 0:0, ..."""
+    user = value.strip().split(":", 1)[0].strip()
+    return user == "root" or (user.isdigit() and int(user) == 0)
+
+
 def get_scannable_file_paths(
     root_folder: str | Path | None = None, excluded_paths: list[str] | None = None
 ) -> set[str]:
