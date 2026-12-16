@@ -1,5 +1,8 @@
 pass:
   - "azurerm_sql_server.sql_server_good_1"
-  - "azurerm_sql_server.sql_server_good_2"
+  - "azurerm_mssql_server.mssql_server_good"
 fail:
   - "azurerm_sql_server.sql_server_bad_1"
+  - "azurerm_sql_server.sql_server_bad_2"
+  - "azurerm_mssql_server.mssql_server_bad_1"
+  - "azurerm_mssql_server.mssql_server_bad_2"
