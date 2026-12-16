@@ -10,6 +10,7 @@ from urllib.parse import urljoin
 from urllib.parse import urlparse
 
 from checkov.common.models.consts import TFC_HOST_NAME
+from checkov.common.packaging import version as packaging_version
 from checkov.common.goget.registry.get_registry import RegistryGetter
 from checkov.common.util.http_utils import DEFAULT_TIMEOUT
 from checkov.terraform.module_loading.content import ModuleContent
@@ -150,7 +151,11 @@ class RegistryLoader(ModuleLoader):
     def _find_best_version(self, module_params: ModuleParams) -> str:
         versions_by_size = RegistryLoader.modules_versions_cache.get(module_params.tf_modules_versions_endpoint, [])  # type:ignore[arg-type]  # argument can be None
         if module_params.version == "latest":
-            module_params.version = versions_by_size[0]
+            # like Terraform, a module without a version constraint resolves to the newest non pre-release version
+            module_params.version = next(
+                (v for v in versions_by_size if not packaging_version.parse(v).is_prerelease),
+                versions_by_size[0],
+            )
         elif module_params.version is None:
             return "latest"
 

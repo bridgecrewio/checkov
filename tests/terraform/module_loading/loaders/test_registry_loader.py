@@ -166,6 +166,32 @@ def test_is_matching_loader_git_sources(source_url):
     assert not loader._is_matching_loader(module_params)
 
 
+@pytest.mark.parametrize(
+    "constraint, expected_version",
+    [
+        (">= 1.0.0", "1.5.0"),
+        ("> 1.0.0", "1.5.0"),
+        ("<= 2.0.0", "1.5.0"),
+        ("~> 1.0", "1.5.0"),
+        ("!= 1.5.0", "1.0.0"),
+        (">= 1.0.0, < 3.0.0", "1.5.0"),
+        ("latest", "1.5.0"),
+        ("= 2.0.0-alpha1", "2.0.0-alpha1"),
+        ("2.0.0-alpha1", "2.0.0-alpha1"),
+    ],
+)
+def test_find_best_version_selects_prerelease_only_on_exact_constraint(constraint: str, expected_version: str) -> None:
+    # Terraform matches pre-release versions only for an exact "=" constraint
+    versions_endpoint = "https://registry.terraform.io/v1/modules/org/example/aws/versions"
+    module_params = ModuleParams("", "", "org/example/aws", constraint, "", "")
+    module_params.tf_modules_versions_endpoint = versions_endpoint
+
+    with mock.patch.dict(RegistryLoader.modules_versions_cache, {versions_endpoint: ["2.0.0-alpha1", "1.5.0", "1.0.0"]}):
+        best_version = RegistryLoader()._find_best_version(module_params)
+
+    assert best_version == expected_version
+
+
 def test_load_module_returns_inner_module_path_when_dest_dir_exists(tmp_path):
     """
     When dest_dir already exists (e.g. a previous module from the same base source
