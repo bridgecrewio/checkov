@@ -1,11 +1,20 @@
 pass:
   - "AWS::RDS::DBInstance.DB2PassInstance"
   - "AWS::RDS::DBInstance.PostgresPassInstance"
+  - "AWS::RDS::DBInstance.BarePostgres16Instance"
+  - "AWS::RDS::DBInstance.ExternalParamMysqlInstance"
+  - "AWS::RDS::DBInstance.BareOracleInstance"
 fail:
   - "AWS::RDS::DBInstance.PostgresFailParam0Instance"
   - "AWS::RDS::DBInstance.PostgresFailParamMissingInstance"
+  - "AWS::RDS::DBInstance.BarePostgres14Instance"
+  - "AWS::RDS::DBInstance.DefaultParamMysqlInstance"
+  - "AWS::RDS::DBInstance.BareMariadb114Instance"
 evaluated_keys:
   - "resource_type"
+  - "Engine"
+  - "DBParameterGroupName"
+  - "EngineVersion"
   - "Family"
   - "Parameters/rds/force_ssl"
   - "Parameters/require_secure_transport"
