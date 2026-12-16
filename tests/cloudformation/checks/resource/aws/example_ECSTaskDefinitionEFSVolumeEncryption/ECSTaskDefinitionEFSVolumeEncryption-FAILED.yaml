@@ -37,3 +37,20 @@ Resources:
         - Name: MyVolume
           EFSVolumeConfiguration:
             FilesystemId: FilesystemId
+  MixedVolumes:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      ContainerDefinitions:
+        - Name: "busybox"
+          Image: "busybox"
+          Memory: 512
+          Essential: true
+      Volumes:
+        - Name: EncryptedVolume
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId
+            TransitEncryption: "ENABLED"
+        - Name: PlaintextVolume
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId
+            TransitEncryption: "DISABLED"
