@@ -250,3 +250,73 @@ resource "aws_db_parameter_group" "db2_fail_missing" {
     create_before_destroy = true
   }
 }
+
+# Fail: no parameter group at all, so the default group applies and
+# rds.force_ssl is not forced
+resource "aws_db_instance" "bare_postgres" {
+  engine         = "postgres"
+  instance_class = "db.t3.micro"
+  username       = "admin"
+}
+
+# Fail: PostgreSQL 14 defaults rds.force_ssl to 0
+resource "aws_db_instance" "bare_postgres14" {
+  engine         = "postgres"
+  engine_version = "14.11"
+  instance_class = "db.t3.micro"
+  username       = "admin"
+}
+
+# Pass: PostgreSQL 15+ defaults rds.force_ssl to 1
+resource "aws_db_instance" "bare_postgres16" {
+  engine         = "postgres"
+  engine_version = "16.4"
+  instance_class = "db.t3.micro"
+  username       = "admin"
+}
+
+# Fail: an explicit default parameter group cannot be edited to force SSL
+resource "aws_db_instance" "default_pg_mysql" {
+  engine               = "mysql"
+  instance_class       = "db.t3.micro"
+  username             = "admin"
+  parameter_group_name = "default.mysql8.0"
+}
+
+# Pass: a non-default parameter group outside the graph cannot be verified
+resource "aws_db_instance" "external_pg_postgres" {
+  engine               = "postgres"
+  instance_class       = "db.t3.micro"
+  username             = "admin"
+  parameter_group_name = "my-external-pg"
+}
+
+# Fail: MariaDB 11.4 defaults require_secure_transport to OFF
+resource "aws_db_instance" "bare_mariadb114" {
+  engine         = "mariadb"
+  engine_version = "11.4.5"
+  instance_class = "db.t3.micro"
+  username       = "admin"
+}
+
+# Pass: MariaDB 11.8+ defaults require_secure_transport to ON
+resource "aws_db_instance" "bare_mariadb118" {
+  engine         = "mariadb"
+  engine_version = "11.8.2"
+  instance_class = "db.t3.micro"
+  username       = "admin"
+}
+
+# Fail: SQL Server defaults rds.force_ssl to 0
+resource "aws_db_instance" "bare_sqlserver" {
+  engine         = "sqlserver-ee"
+  instance_class = "db.t3.micro"
+  username       = "admin"
+}
+
+# Pass: engine not enforced by this check
+resource "aws_db_instance" "bare_oracle" {
+  engine         = "oracle-ee"
+  instance_class = "db.t3.micro"
+  username       = "admin"
+}
