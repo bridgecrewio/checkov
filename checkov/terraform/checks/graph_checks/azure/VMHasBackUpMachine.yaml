@@ -6,14 +6,17 @@ definition:
   and:
     - resource_types:
         - azurerm_virtual_machine
+        - azurerm_linux_virtual_machine
+        - azurerm_windows_virtual_machine
       connected_resource_types:
         - azurerm_backup_protected_vm
-      operator:  exists
+      operator: exists
       attribute: networking
       cond_type: connection
     - cond_type: filter
       attribute: resource_type
       value:
         - azurerm_virtual_machine
+        - azurerm_linux_virtual_machine
+        - azurerm_windows_virtual_machine
       operator: within
-

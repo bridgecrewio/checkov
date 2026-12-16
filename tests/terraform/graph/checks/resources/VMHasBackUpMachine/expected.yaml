@@ -1,4 +1,8 @@
 pass:
   - "azurerm_virtual_machine.example_ok"
+  - "azurerm_linux_virtual_machine.linux_example_ok"
+  - "azurerm_windows_virtual_machine.windows_example_ok"
 fail:
   - "azurerm_virtual_machine.example_not_ok"
+  - "azurerm_linux_virtual_machine.linux_example_not_ok"
+  - "azurerm_windows_virtual_machine.windows_example_not_ok"
