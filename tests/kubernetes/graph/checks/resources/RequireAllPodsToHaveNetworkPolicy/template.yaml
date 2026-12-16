@@ -121,3 +121,244 @@ policyTypes: []
 spec: 
 kind: NetworkPolicy
 apiVersion: extensions/achia
+---
+# Cilium: a CiliumNetworkPolicy selects pods with endpointSelector, in its own namespace only
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cilium-frontend
+  namespace: shop
+spec:
+  selector:
+    matchLabels:
+      app: cilium-frontend
+  template:
+    metadata:
+      labels:
+        app: cilium-frontend
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cilium-backend
+  namespace: shop
+spec:
+  selector:
+    matchLabels:
+      app: cilium-backend
+  template:
+    metadata:
+      labels:
+        app: cilium-backend
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cilium-frontend-other-ns
+  namespace: warehouse
+spec:
+  selector:
+    matchLabels:
+      app: cilium-frontend
+  template:
+    metadata:
+      labels:
+        app: cilium-frontend
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cilium-specs-app
+  namespace: shop
+spec:
+  selector:
+    matchLabels:
+      app: cilium-specs
+  template:
+    metadata:
+      labels:
+        app: cilium-specs
+    spec:
+      containers:
+      - name: nginx
+        image: nginx
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cilium-frontend-policy
+  namespace: shop
+  labels:
+    app: cilium-backend
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:app: cilium-frontend
+  ingress:
+  - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cilium-specs-policy
+  namespace: shop
+specs:
+- endpointSelector:
+    matchExpressions:
+    - key: app
+      operator: In
+      values:
+      - cilium-specs
+  egress:
+  - {}
+---
+# Cilium: an empty endpointSelector selects every pod in the policy's namespace
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cilium-deny-all-a
+  namespace: locked
+  labels:
+    app: a
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cilium-deny-all-b
+  namespace: open
+  labels:
+    app: b
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny
+  namespace: locked
+spec:
+  endpointSelector: {}
+  ingress:
+  - {}
+---
+# Cilium: a policy without endpointSelector selects nothing, even if it has a spec.selector
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cilium-no-endpoint-selector
+  labels:
+    app: cilium-no-selector
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cilium-selector-only
+spec:
+  selector:
+    matchLabels:
+      app: cilium-no-selector
+---
+# Cilium: "any:app" matches the pod label app, so DoesNotExist excludes this pod
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cilium-any-source
+  labels:
+    app: cilium-any
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cilium-any-source-policy
+spec:
+  endpointSelector:
+    matchExpressions:
+    - key: any:app
+      operator: DoesNotExist
+---
+# Cilium: invalid selector values, a doubled source prefix, and a same-named CRD from another API group select nothing
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cilium-invalid-selector
+  labels:
+    app: cilium-invalid
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cilium-invalid-notin
+spec:
+  endpointSelector:
+    matchExpressions:
+    - key: app
+      operator: NotIn
+      values: [42]
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cilium-double-prefix
+spec:
+  endpointSelector:
+    matchLabels:
+      k8s:any:app: cilium-invalid
+---
+apiVersion: example.org/v1
+kind: CiliumNetworkPolicy
+metadata:
+  name: not-cilium
+spec:
+  endpointSelector: {}
+---
+# Cilium: labels Cilium ignores for identities, like pod-template-hash, can't select pods
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cilium-ignored-label
+  labels:
+    app: cilium-ignored
+    pod-template-hash: abc123
+spec:
+  containers:
+  - name: nginx
+    image: nginx
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: cilium-ignored-label-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      pod-template-hash: abc123

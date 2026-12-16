@@ -1,4 +1,14 @@
 pass:
   - 'Pod.default.internal-proxy-deployment.app-internal-proxy'
+  - 'Pod.shop.cilium-frontend.app-cilium-frontend'
+  - 'Pod.shop.cilium-specs-app.app-cilium-specs'
+  - 'Pod.locked.cilium-deny-all-a'
 fail:
   - 'Pod.default.external-proxy-deployment.app-external-proxy'
+  - 'Pod.shop.cilium-backend.app-cilium-backend'
+  - 'Pod.warehouse.cilium-frontend-other-ns.app-cilium-frontend'
+  - 'Pod.open.cilium-deny-all-b'
+  - 'Pod.default.cilium-no-endpoint-selector'
+  - 'Pod.default.cilium-any-source'
+  - 'Pod.default.cilium-invalid-selector'
+  - 'Pod.default.cilium-ignored-label'
