@@ -18,18 +18,20 @@ class TestAppServiceDotnetFrameworkVersion(unittest.TestCase):
         summary = report.get_summary()
 
         passing_resources = {
-            'azurerm_app_service.pass',    # v8.0
-            'azurerm_app_service.pass2',   # v9.0
-            'azurerm_app_service.pass3',   # v10.0
-            'azurerm_windows_web_app.pass',   # v8.0
-            'azurerm_windows_web_app.pass2',  # v9.0
-            'azurerm_windows_web_app.pass3',  # v10.0
+            'azurerm_app_service.pass1',   # v10.0 LTS
+            'azurerm_app_service.pass2',   # v11.0 SLS
+            'azurerm_windows_web_app.pass1',  # v10.0 LTS
+            'azurerm_windows_web_app.pass2',  # v11.0 SLS
         }
         failing_resources = {
-            'azurerm_app_service.fail',    # v5.0 EOL
+            'azurerm_app_service.fail1',    # v5.0 EOL
             'azurerm_app_service.fail2',   # v6.0 EOL
-            'azurerm_windows_web_app.fail',   # v2.0 EOL
+            'azurerm_app_service.fail3',   # v8.0 EOL
+            'azurerm_app_service.fail4',   # v9.0 EOL
+            'azurerm_windows_web_app.fail1',   # v2.0 EOL
             'azurerm_windows_web_app.fail2',  # v6.0 EOL
+            'azurerm_windows_web_app.fail3',   # v8.0 EOL
+            'azurerm_windows_web_app.fail4',  # v9.0 EOL
         }
         skipped_resources = {}
 
