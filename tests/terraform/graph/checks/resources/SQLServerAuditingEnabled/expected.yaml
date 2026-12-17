@@ -2,6 +2,8 @@ pass:
   - "azurerm_sql_server.success"
   - "azurerm_mssql_server.success"
   - "azurerm_mssql_server.inline_success"
+  - "azurerm_mssql_server.enabled_policy"
 fail:
   - "azurerm_sql_server.failure"
   - "azurerm_mssql_server.failure"
+  - "azurerm_mssql_server.disabled_policy"
