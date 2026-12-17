@@ -1,9 +1,13 @@
 fail:
   - "aws_dms_endpoint.fail_source"
   - "aws_dms_endpoint.fail_target"
+  - "aws_dms_endpoint.fail_source_no_ssl_mode"
+  - "aws_dms_endpoint.fail_target_no_ssl_mode"
 pass:
   - "aws_dms_endpoint.pass_source_1"
   - "aws_dms_endpoint.pass_source_2"
   - "aws_dms_endpoint.pass_target_1"
   - "aws_dms_endpoint.pass_target_2"
   - "aws_dms_endpoint.pass_unknown_endpoint_type"
+  - "aws_dms_endpoint.pass_source_exempt_no_ssl_mode"
+  - "aws_dms_endpoint.pass_target_verify_full"
