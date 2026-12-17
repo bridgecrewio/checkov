@@ -3,7 +3,7 @@ metadata:
   id: "CKV2_AWS_30"
   category: "LOGGING"
 definition:
-  or :
+  and:
     - cond_type: filter
       attribute: resource_type
       value:
