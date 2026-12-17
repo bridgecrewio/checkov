@@ -13,11 +13,9 @@ class AppServiceDotnetFrameworkVersion(BaseResourceCheck):
 
     def scan_resource_conf(self, conf) -> CheckResult:
         # Supported .NET versions (LTS and STS currently supported by Microsoft)
-        # v6.0 is EOL as of November 2024
-        # v8.0 is LTS (supported until November 2026)
-        # v9.0 is STS (supported until November 2026)
-        # v10.0 is the latest version
-        supported_versions = {"v8.0", "v9.0", "v10.0"}
+        # v10.0 is LTS (supported until November 2028)
+        # v11.0 is the latest version
+        supported_versions = {"v10.0", "v11.0"}
 
         if conf.get('site_config') and isinstance(conf.get('site_config'), list):
             site_config = conf.get('site_config')[0]
@@ -39,7 +37,7 @@ class AppServiceDotnetFrameworkVersion(BaseResourceCheck):
         return CheckResult.UNKNOWN
 
     def get_expected_values(self) -> List[str]:
-        return ["v8.0", "v9.0", "v10.0"]
+        return ["v10.0", "v11.0"]
 
 
 check = AppServiceDotnetFrameworkVersion()
