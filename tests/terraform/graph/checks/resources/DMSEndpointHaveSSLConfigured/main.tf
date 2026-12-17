@@ -102,3 +102,57 @@ resource "aws_dms_endpoint" "pass_unknown_endpoint_type" {
   ssl_mode                    = "none"
   username = "test"
 }
+
+resource "aws_dms_endpoint" "fail_source_no_ssl_mode" {
+  endpoint_id   = "test-dms-endpoint-tf"
+  endpoint_type = "source"
+  engine_name   = "aurora"
+  password      = "test"
+  port          = 3306
+  server_name   = "test"
+  username      = "test"
+}
+
+resource "aws_dms_endpoint" "fail_target_no_ssl_mode" {
+  endpoint_id   = "test-dms-endpoint-tf"
+  endpoint_type = "target"
+  engine_name   = "aurora"
+  password      = "test"
+  port          = 3306
+  server_name   = "test"
+  username      = "test"
+}
+
+resource "aws_dms_endpoint" "pass_source_exempt_no_ssl_mode" {
+  endpoint_id   = "test-dms-endpoint-tf"
+  endpoint_type = "source"
+  engine_name   = "s3"
+  password      = "test"
+  port          = 3306
+  server_name   = "test"
+  username      = "test"
+}
+
+variable "ssl_mode" {}
+
+resource "aws_dms_endpoint" "unknown_source_var_ssl_mode" {
+  endpoint_id   = "test-dms-endpoint-tf"
+  endpoint_type = "source"
+  engine_name   = "aurora"
+  password      = "test"
+  port          = 3306
+  server_name   = "test"
+  ssl_mode      = var.ssl_mode
+  username      = "test"
+}
+
+resource "aws_dms_endpoint" "pass_target_verify_full" {
+  endpoint_id   = "test-dms-endpoint-tf"
+  endpoint_type = "target"
+  engine_name   = "aurora"
+  password      = "test"
+  port          = 3306
+  server_name   = "test"
+  ssl_mode      = "verify-full"
+  username      = "test"
+}

@@ -24,8 +24,11 @@ definition:
               resource_types:
               - "aws_dms_endpoint"
               attribute: "ssl_mode"
-              operator: "not_equals"
-              value: "none" 
+              operator: "within"
+              value:
+                - "require"
+                - "verify-ca"
+                - "verify-full"
     - and:
         - cond_type: "attribute"
           resource_types:
@@ -51,8 +54,11 @@ definition:
               resource_types:
               - "aws_dms_endpoint"
               attribute: "ssl_mode"
-              operator: "not_equals"
-              value: "none"
+              operator: "within"
+              value:
+                - "require"
+                - "verify-ca"
+                - "verify-full"
     - cond_type: "attribute"
       resource_types:
         - "aws_dms_endpoint"
