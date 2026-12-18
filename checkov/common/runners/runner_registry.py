@@ -277,6 +277,7 @@ class RunnerRegistry:
                 repo_roots=repo_root_for_plan_enrichment,
                 download_external_modules=self.runner_filter.download_external_modules,
                 external_modules_download_path=self.runner_filter.external_modules_download_path,
+                excluded_paths=self.runner_filter.excluded_paths,
             )
             scan_report = Report("terraform_plan").enrich_plan_report(scan_report, enriched_resources)
             scan_report = Report("terraform_plan").handle_skipped_checks(scan_report, enriched_resources)
@@ -732,7 +733,8 @@ class RunnerRegistry:
     def get_enriched_resources(
         repo_roots: list[str | Path],
         download_external_modules: Optional[bool],
-        external_modules_download_path: str = DEFAULT_EXTERNAL_MODULES_DIR
+        external_modules_download_path: str = DEFAULT_EXTERNAL_MODULES_DIR,
+        excluded_paths: Optional[list[str]] = None,
     ) -> dict[str, dict[str, Any]]:
         from checkov.terraform.modules.module_objects import TFDefinitionKey
 
@@ -745,6 +747,7 @@ class RunnerRegistry:
                 out_parsing_errors=parsing_errors,
                 download_external_modules=download_external_modules,
                 external_modules_download_path=external_modules_download_path,
+                excluded_paths=excluded_paths,
             )
             repo_definitions[repo_root] = {'tf_definitions': tf_definitions, 'parsing_errors': parsing_errors}
 
