@@ -32,3 +32,21 @@ definition:
       attribute: service
       operator: equals
       value: "allServices"
+    - cond_type: attribute
+      resource_types:
+        - google_project_iam_audit_config
+      attribute: "audit_log_config.*.log_type"
+      operator: equals
+      value: "ADMIN_READ"
+    - cond_type: attribute
+      resource_types:
+        - google_project_iam_audit_config
+      attribute: "audit_log_config.*.log_type"
+      operator: equals
+      value: "DATA_READ"
+    - cond_type: attribute
+      resource_types:
+        - google_project_iam_audit_config
+      attribute: "audit_log_config.*.log_type"
+      operator: equals
+      value: "DATA_WRITE"

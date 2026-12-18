@@ -6,3 +6,5 @@ fail:
   - "google_project.project_bad_1"
   - "google_project.project_bad_2"
   - "google_project.project_bad_3"
+  - "google_project.project_bad_4"
+  - "google_project.project_bad_5"
