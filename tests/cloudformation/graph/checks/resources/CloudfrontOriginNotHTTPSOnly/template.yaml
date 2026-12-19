@@ -109,8 +109,8 @@ Resources:
         ViewerCertificate:
           CloudFrontDefaultCertificate: true
 
-  # Pass: enabled=true; custom_origin_config->origin_protocol_policy=match-viewer; domain_name does not contain dangerous domains
-  ExamplePassDomainDistribution:
+  # Fail: enabled=true; custom_origin_config->origin_protocol_policy=match-viewer on a custom origin domain
+  ExampleFailMatchViewerCustomDomainDistribution:
     Type: "AWS::CloudFront::Distribution"
     Properties:
       DistributionConfig:
@@ -258,6 +258,43 @@ Resources:
                 - "TLSv1.2"
         DefaultCacheBehavior:
           TargetOriginId: "custom-origin-example-bad"
+          ViewerProtocolPolicy: "redirect-to-https"
+          AllowedMethods:
+            - "GET"
+            - "HEAD"
+          CachedMethods:
+            - "GET"
+            - "HEAD"
+          ForwardedValues:
+            QueryString: false
+            Cookies:
+              Forward: "none"
+          MinTTL: 0
+          DefaultTTL: 3600
+          MaxTTL: 86400
+        Restrictions:
+          GeoRestriction:
+            RestrictionType: "none"
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+
+  # Fail: enabled=true; custom_origin_config->origin_protocol_policy=http-only on a custom origin domain
+  ExampleFailHttpOnlyCustomDomainDistribution:
+    Type: "AWS::CloudFront::Distribution"
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Origins:
+          - DomainName: "origin.example.com"
+            Id: "custom-origin-example"
+            CustomOriginConfig:
+              OriginProtocolPolicy: "http-only"
+              HTTPPort: 80
+              HTTPSPort: 443
+              OriginSSLProtocols:
+                - "TLSv1.2"
+        DefaultCacheBehavior:
+          TargetOriginId: "custom-origin-example"
           ViewerProtocolPolicy: "redirect-to-https"
           AllowedMethods:
             - "GET"
