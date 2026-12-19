@@ -1,6 +1,7 @@
 import base64
 import os
 import random
+import ssl
 import unittest
 import uuid
 from unittest import mock
@@ -71,6 +72,28 @@ class TestBCApiUrl(unittest.TestCase):
     def test_no_overriding_api_url(self):
         instance = BcPlatformIntegration()
         self.assertEqual(instance.api_url, "https://api0.prismacloud.io/bridgecrew")
+
+    def test_setup_http_manager_falls_back_to_certifi(self):
+        instance = BcPlatformIntegration()
+        instance.http = None
+        missing = ssl.DefaultVerifyPaths(
+            '/missing/ca.pem', '/missing/certs', 'SSL_CERT_FILE', '/missing/ca.pem', 'SSL_CERT_DIR', '/missing/certs'
+        )
+        with mock.patch.dict(os.environ):
+            os.environ.pop('BC_CA_BUNDLE', None)
+            os.environ.pop('https_proxy', None)
+            os.environ.pop('HTTPS_PROXY', None)
+            with mock.patch.object(ssl, 'get_default_verify_paths', return_value=missing), mock.patch(
+                'certifi.where', return_value='/certifi/cacert.pem'
+            ):
+                instance.setup_http_manager()
+            self.assertEqual(instance.ca_certificate, '/certifi/cacert.pem')
+            self.assertEqual(os.environ.get('REQUESTS_CA_BUNDLE'), '/certifi/cacert.pem')
+
+    def test_fallback_ca_bundle_not_used_when_default_path_exists(self):
+        paths = ssl.DefaultVerifyPaths(__file__, None, 'SSL_CERT_FILE', __file__, 'SSL_CERT_DIR', None)
+        with mock.patch.object(ssl, 'get_default_verify_paths', return_value=paths):
+            self.assertIsNone(BcPlatformIntegration._fallback_ca_bundle())
 
     def test_skip_mapping_default(self):
         # Default is False so mapping is obtained
