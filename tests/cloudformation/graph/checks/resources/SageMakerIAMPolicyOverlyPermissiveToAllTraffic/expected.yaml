@@ -3,6 +3,10 @@ pass:
   - "AWS::SageMaker::NotebookInstance.aws_sagemaker_notebook_instance_pass2"
 fail:
   - "AWS::SageMaker::NotebookInstance.aws_sagemaker_notebook_instance_fail"
+  - "AWS::SageMaker::NotebookInstance.aws_sagemaker_notebook_instance_fail_policies"
+  - "AWS::SageMaker::NotebookInstance.aws_sagemaker_notebook_instance_fail_managed"
 evaluated_keys:
   - 'AssumeRolePolicyDocument/Statement[?(@/Effect == Allow)]/Action[*]'
+  - 'ManagedPolicyArns'
+  - 'Policies[*]/PolicyDocument/Statement[?(@/Effect == Allow)]/Action[*]'
   - 'resource_type'

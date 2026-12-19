@@ -62,3 +62,47 @@ Resources:
             Principal:
               Service: sagemaker.amazonaws.com
             Action: '*'
+
+  aws_sagemaker_notebook_instance_fail_policies:
+    Type: AWS::SageMaker::NotebookInstance
+    Properties:
+      NotebookInstanceName: my-notebook-instance
+      RoleArn: !GetAtt aws_iam_role_admin_policies.Arn
+
+  aws_iam_role_admin_policies:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: sagemaker.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: admin
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: '*'
+                Resource: '*'
+
+  aws_sagemaker_notebook_instance_fail_managed:
+    Type: AWS::SageMaker::NotebookInstance
+    Properties:
+      NotebookInstanceName: my-notebook-instance
+      RoleArn: !GetAtt aws_iam_role_managed_admin.Arn
+
+  aws_iam_role_managed_admin:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: sagemaker.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AdministratorAccess
