@@ -1,5 +1,7 @@
 pass:
   - "aws_emr_cluster.cluster_ok"
+  - "aws_emr_cluster.cluster_ipv6_restricted"
 fail:
   - "aws_emr_cluster.cluster_not_connected"
   - "aws_emr_cluster.cluster_connected_to_wrong_group"
+  - "aws_emr_cluster.cluster_ipv6_open"
