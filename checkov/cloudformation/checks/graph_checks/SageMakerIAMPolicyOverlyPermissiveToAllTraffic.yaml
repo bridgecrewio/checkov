@@ -22,4 +22,15 @@ definition:
       attribute: "AssumeRolePolicyDocument.Statement[?(@.Effect == Allow)].Action[*]"
       operator: "jsonpath_not_equals"
       value: "*"
-
+    - cond_type: attribute
+      resource_types:
+        - AWS::IAM::Role
+      attribute: "Policies[*].PolicyDocument.Statement[?(@.Effect == Allow)].Action[*]"
+      operator: "jsonpath_not_equals"
+      value: "*"
+    - cond_type: attribute
+      resource_types:
+        - AWS::IAM::Role
+      attribute: "ManagedPolicyArns"
+      operator: "not_contains"
+      value: "AdministratorAccess"
