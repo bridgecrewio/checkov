@@ -25,16 +25,9 @@ definition:
               - "AWS::Lambda::Function"
             connected_resource_types:
               - "AWS::Lambda::Url"
-          - or:
-            - cond_type: "attribute"
-              resource_types:
-                - "AWS::Lambda::Url"
-              attribute: "Cors.AllowOrigins"
-              operator: "not_contains"
-              value: "*"
-            - cond_type: "attribute"
-              resource_types:
-                - "AWS::Lambda::Url"
-              attribute: "Cors.AllowMethods"
-              operator: "not_contains"
-              value: "*"
+          - cond_type: "attribute"
+            resource_types:
+              - "AWS::Lambda::Url"
+            attribute: "Cors.AllowOrigins"
+            operator: "not_contains"
+            value: "*"
