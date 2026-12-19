@@ -11,11 +11,17 @@ definition:
       operator:  exists
       cond_type: connection
     - cond_type: "attribute"
-      resource_types: 
+      resource_types:
         - "aws_security_group"
       attribute: "ingress.*.cidr_blocks"
       operator: "not_contains"
       value: "0.0.0.0/0"
+    - cond_type: "attribute"
+      resource_types:
+        - "aws_security_group"
+      attribute: "ingress.*.ipv6_cidr_blocks"
+      operator: "not_contains"
+      value: "::/0"
     - cond_type: filter
       attribute: resource_type
       value:
