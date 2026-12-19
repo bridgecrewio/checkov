@@ -1,0 +1,24 @@
+metadata:
+  id: "CKV_AWS_71"
+  name: "Ensure Redshift Cluster logging is enabled"
+  category: "LOGGING"
+definition:
+  or:
+    - cond_type: attribute
+      resource_types:
+        - aws_redshift_cluster
+      attribute: logging.enable
+      operator: equals
+      value: true
+    - and:
+      - cond_type: filter
+        attribute: resource_type
+        operator: within
+        value:
+          - aws_redshift_cluster
+      - cond_type: connection
+        resource_types:
+          - aws_redshift_cluster
+        connected_resource_types:
+          - aws_redshift_logging
+        operator: exists

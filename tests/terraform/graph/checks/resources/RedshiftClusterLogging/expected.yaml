@@ -1,0 +1,8 @@
+pass:
+  - "aws_redshift_cluster.logging_block"
+  - "aws_redshift_cluster.logging_resource_s3"
+  - "aws_redshift_cluster.logging_resource_cloudwatch"
+fail:
+  - "aws_redshift_cluster.no_logging"
+  - "aws_redshift_cluster.logging_disabled"
+  - "aws_redshift_cluster.logging_without_enable"
