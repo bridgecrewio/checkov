@@ -2,3 +2,4 @@ pass:
   - "azurerm_data_factory.data_factory_good"
 fail:
   - "azurerm_data_factory.data_factory_bad"
+  - "azurerm_data_factory.data_factory_bad_linked_service_only"
