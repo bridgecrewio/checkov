@@ -119,6 +119,21 @@ class TestGitGetter(unittest.TestCase):
         )
         self.assertEqual("aa218", getter.commit_id, "Parsed source commit_id is wrong for 5-char commit")
 
+    def test_parse_tag_starting_with_hex_characters(self):
+        """A ref that only starts like a commit ID is a tag (or branch) name, not a commit ID."""
+        for ref in ("20240115-release", "12345.0.1", "feedback", "deadbeef_fix"):
+            with self.subTest(ref=ref):
+                getter = GitGetter(f"https://my-git.com/owner/repository-name?ref={ref}")
+
+                self.assertEqual("https://my-git.com/owner/repository-name", getter.url, "Parsed source url is wrong")
+                self.assertEqual(ref, getter.tag, "Parsed source tag is wrong")
+                self.assertIsNone(getter.commit_id, "Ref should not be parsed as a commit_id")
+
+    def test_parse_commit_id_followed_by_query_parameter(self):
+        getter = GitGetter("https://my-git.com/owner/repository-name?ref=aa218f56b14c&depth=1")
+
+        self.assertEqual("aa218f56b14c", getter.commit_id, "Parsed source commit_id is wrong")
+
     @patch('checkov.common.goget.github.get_git.Repo')
     @patch('shutil.copytree')
     @patch('os.makedirs')
