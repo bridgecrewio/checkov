@@ -3,17 +3,27 @@ metadata:
   category: "LOGGING"
   id: "CKV2_AWS_11"
 definition:
-   and:
-      - resource_types:
-          - aws_vpc
-        connected_resource_types:
-          - aws_flow_log
-        operator: exists
-        attribute: networking
-        cond_type: connection
-
-      - cond_type: filter
-        attribute: resource_type
-        value:
-           - aws_vpc
-        operator: within
+  and:
+    - cond_type: filter
+      attribute: resource_type
+      value:
+        - aws_vpc
+      operator: within
+    - cond_type: connection
+      resource_types:
+        - aws_vpc
+      connected_resource_types:
+        - aws_flow_log
+      operator: exists
+    - or:
+        - cond_type: attribute
+          resource_types:
+            - aws_flow_log
+          attribute: traffic_type
+          operator: equals
+          value: ALL
+        - cond_type: attribute
+          resource_types:
+            - aws_flow_log
+          attribute: traffic_type
+          operator: not_exists
