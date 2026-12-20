@@ -1,5 +1,8 @@
 fail:
   - "aws_config_configuration_recorder.fail_recorder_1"
   - "aws_config_configuration_recorder.fail_recorder_2"
+  - "aws_config_configuration_recorder.fail_recorder_narrow"
+  - "aws_config_configuration_recorder.fail_recorder_resource_types"
 pass:
   - "aws_config_configuration_recorder.pass_recorder"
+  - "aws_config_configuration_recorder.pass_recorder_all_supported"
