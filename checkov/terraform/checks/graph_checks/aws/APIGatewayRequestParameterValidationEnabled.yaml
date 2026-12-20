@@ -3,8 +3,45 @@ metadata:
   name: "Ensure AWS API gateway request is validated"
   category: "GENERAL_SECURITY"
 definition:
-  cond_type: "attribute"
-  resource_types:
-  - "aws_api_gateway_method"
-  attribute: "request_validator_id"
-  operator: "exists"
+  and:
+    - cond_type: filter
+      attribute: resource_type
+      value:
+        - aws_api_gateway_method
+      operator: within
+    - cond_type: "attribute"
+      resource_types:
+        - "aws_api_gateway_method"
+      attribute: "request_validator_id"
+      operator: "exists"
+    # A connected validator that validates neither the body nor the
+    # parameters is a no-op (both flags default to false), so it must not
+    # satisfy the check. A literal validator id with no connected resource
+    # cannot be inspected and keeps passing.
+    - or:
+        - cond_type: connection
+          operator: not_exists
+          resource_types:
+            - aws_api_gateway_method
+          connected_resource_types:
+            - aws_api_gateway_request_validator
+        - and:
+            - cond_type: connection
+              operator: exists
+              resource_types:
+                - aws_api_gateway_method
+              connected_resource_types:
+                - aws_api_gateway_request_validator
+            - or:
+                - cond_type: "attribute"
+                  resource_types:
+                    - "aws_api_gateway_request_validator"
+                  attribute: "validate_request_body"
+                  operator: "equals"
+                  value: true
+                - cond_type: "attribute"
+                  resource_types:
+                    - "aws_api_gateway_request_validator"
+                  attribute: "validate_request_parameters"
+                  operator: "equals"
+                  value: true
