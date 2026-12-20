@@ -53,3 +53,67 @@ resource "aws_s3_bucket_acl" "pass" {
     }
   }
 }
+
+# fail - canned ACL grants READ to AuthenticatedUsers
+resource "aws_s3_bucket_acl" "fail_canned_authenticated_read" {
+  bucket = "name"
+  acl    = "authenticated-read"
+}
+
+# pass - private canned ACL
+resource "aws_s3_bucket_acl" "pass_canned_private" {
+  bucket = "name"
+  acl    = "private"
+}
+
+# fail - inline canned ACL grants READ to AuthenticatedUsers
+resource "aws_s3_bucket" "fail_inline_canned_authenticated_read" {
+  bucket = "example"
+  acl    = "authenticated-read"
+}
+
+# fail - inline grant gives WRITE_ACP to AuthenticatedUsers
+resource "aws_s3_bucket" "fail_inline_grant_authenticated_write_acp" {
+  bucket = "example"
+  grant {
+    type        = "Group"
+    uri         = "http://acs.amazonaws.com/groups/global/AuthenticatedUsers"
+    permissions = ["WRITE_ACP"]
+  }
+}
+
+# fail - inline grant gives READ to AuthenticatedUsers alongside a canonical user grant
+resource "aws_s3_bucket" "fail_inline_grant_authenticated_read" {
+  bucket = "example"
+  grant {
+    type        = "CanonicalUser"
+    id          = "123456789012"
+    permissions = ["FULL_CONTROL"]
+  }
+  grant {
+    type        = "Group"
+    uri         = "http://acs.amazonaws.com/groups/global/AuthenticatedUsers"
+    permissions = ["READ"]
+  }
+}
+
+# pass - no ACL defined
+resource "aws_s3_bucket" "pass_no_acl" {
+  bucket = "example"
+}
+
+# pass - private inline canned ACL
+resource "aws_s3_bucket" "pass_inline_canned_private" {
+  bucket = "example"
+  acl    = "private"
+}
+
+# pass - inline grant to a canonical user only
+resource "aws_s3_bucket" "pass_inline_grant_canonical_user" {
+  bucket = "example"
+  grant {
+    type        = "CanonicalUser"
+    id          = "123456789012"
+    permissions = ["FULL_CONTROL"]
+  }
+}
