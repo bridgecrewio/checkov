@@ -105,3 +105,22 @@ resource "aws_kms_key" "fail_4" {
 }
 POLICY  
 }
+
+resource "aws_kms_key_policy" "fail_5" {
+  key_id = "1234abcd-12ab-34cd-56ef-1234567890ab"
+  policy = <<POLICY
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "*"
+      },
+      "Action": "kms:*",
+      "Resource": "*"
+    }
+  ]
+}
+POLICY
+}
