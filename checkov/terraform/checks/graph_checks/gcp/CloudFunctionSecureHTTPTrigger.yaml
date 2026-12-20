@@ -4,17 +4,146 @@ metadata:
   category: "NETWORKING"
 definition:
   or:
-    # Pass if cloud function is not http triggered
-    - cond_type: "attribute"
-      resource_types:
-      - "google_cloudfunctions_function"
-      attribute: "trigger_http"
-      operator: "not_equals"
-      value: true
-    # If trigger_http is true. Evaluate security_level.
-    - cond_type: "attribute"
-      resource_types:
-      - "google_cloudfunctions_function"
-      attribute: "https_trigger_security_level"
-      operator: "equals"
-      value: "SECURE_ALWAYS"
+    # Gen1: pass if not HTTP triggered, or HTTPS is always required, and
+    # the function is not publicly invocable. SECURE_ALWAYS only forces
+    # TLS, it does not authenticate callers.
+    - and:
+        - cond_type: filter
+          attribute: resource_type
+          value:
+            - google_cloudfunctions_function
+          operator: within
+        - or:
+            - cond_type: "attribute"
+              resource_types:
+                - "google_cloudfunctions_function"
+              attribute: "trigger_http"
+              operator: "not_equals"
+              value: true
+            - cond_type: "attribute"
+              resource_types:
+                - "google_cloudfunctions_function"
+              attribute: "https_trigger_security_level"
+              operator: "equals"
+              value: "SECURE_ALWAYS"
+        - or:
+            - cond_type: connection
+              operator: not_exists
+              resource_types:
+                - google_cloudfunctions_function
+              connected_resource_types:
+                - google_cloudfunctions_function_iam_member
+            - and:
+                - cond_type: connection
+                  operator: exists
+                  resource_types:
+                    - google_cloudfunctions_function
+                  connected_resource_types:
+                    - google_cloudfunctions_function_iam_member
+                - cond_type: attribute
+                  attribute: member
+                  operator: not_equals
+                  value: "allUsers"
+                  resource_types:
+                    - google_cloudfunctions_function_iam_member
+                - cond_type: attribute
+                  attribute: member
+                  operator: not_equals
+                  value: "allAuthenticatedUsers"
+                  resource_types:
+                    - google_cloudfunctions_function_iam_member
+        - or:
+            - cond_type: connection
+              operator: not_exists
+              resource_types:
+                - google_cloudfunctions_function
+              connected_resource_types:
+                - google_cloudfunctions_function_iam_binding
+            - and:
+                - cond_type: connection
+                  operator: exists
+                  resource_types:
+                    - google_cloudfunctions_function
+                  connected_resource_types:
+                    - google_cloudfunctions_function_iam_binding
+                - cond_type: attribute
+                  attribute: members
+                  operator: not_contains
+                  value: "allUsers"
+                  resource_types:
+                    - google_cloudfunctions_function_iam_binding
+                - cond_type: attribute
+                  attribute: members
+                  operator: not_contains
+                  value: "allAuthenticatedUsers"
+                  resource_types:
+                    - google_cloudfunctions_function_iam_binding
+    # Gen2: ingress defaults to ALLOW_ALL when
+    # service_config.ingress_settings is absent, so only internal ingress
+    # settings pass, and the function must not be publicly invocable.
+    - and:
+        - cond_type: filter
+          attribute: resource_type
+          value:
+            - google_cloudfunctions2_function
+          operator: within
+        - cond_type: "attribute"
+          resource_types:
+            - "google_cloudfunctions2_function"
+          attribute: "service_config.ingress_settings"
+          operator: "within"
+          value:
+            - "ALLOW_INTERNAL_ONLY"
+            - "ALLOW_INTERNAL_AND_GCLB"
+        - or:
+            - cond_type: connection
+              operator: not_exists
+              resource_types:
+                - google_cloudfunctions2_function
+              connected_resource_types:
+                - google_cloudfunctions2_function_iam_member
+            - and:
+                - cond_type: connection
+                  operator: exists
+                  resource_types:
+                    - google_cloudfunctions2_function
+                  connected_resource_types:
+                    - google_cloudfunctions2_function_iam_member
+                - cond_type: attribute
+                  attribute: member
+                  operator: not_equals
+                  value: "allUsers"
+                  resource_types:
+                    - google_cloudfunctions2_function_iam_member
+                - cond_type: attribute
+                  attribute: member
+                  operator: not_equals
+                  value: "allAuthenticatedUsers"
+                  resource_types:
+                    - google_cloudfunctions2_function_iam_member
+        - or:
+            - cond_type: connection
+              operator: not_exists
+              resource_types:
+                - google_cloudfunctions2_function
+              connected_resource_types:
+                - google_cloudfunctions2_function_iam_binding
+            - and:
+                - cond_type: connection
+                  operator: exists
+                  resource_types:
+                    - google_cloudfunctions2_function
+                  connected_resource_types:
+                    - google_cloudfunctions2_function_iam_binding
+                - cond_type: attribute
+                  attribute: members
+                  operator: not_contains
+                  value: "allUsers"
+                  resource_types:
+                    - google_cloudfunctions2_function_iam_binding
+                - cond_type: attribute
+                  attribute: members
+                  operator: not_contains
+                  value: "allAuthenticatedUsers"
+                  resource_types:
+                    - google_cloudfunctions2_function_iam_binding
