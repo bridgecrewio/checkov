@@ -154,3 +154,99 @@ resource "google_storage_bucket_iam_binding" "fail8_binding" {
     "allAuthenticatedUsers",
   ]
 }
+
+resource "google_container_registry" "pass5" {
+  project  = "my-project"
+  location = "EU"
+}
+
+resource "google_storage_bucket_iam_policy" "pass5_policy" {
+  bucket = google_container_registry.pass5.id
+  policy_data = jsonencode({
+    bindings = [
+      {
+        role    = "roles/storage.objectViewer"
+        members = ["user:jane@example.com"]
+      },
+      {
+        role    = "roles/storage.admin"
+        members = ["group:my-group@example.com"]
+      },
+    ]
+  })
+}
+
+resource "google_container_registry" "pass6" {
+  project  = "my-project"
+  location = "EU"
+}
+
+resource "google_storage_bucket_acl" "pass6_acl" {
+  bucket         = google_container_registry.pass6.id
+  predefined_acl = "private"
+}
+
+resource "google_container_registry" "pass7" {
+  project  = "my-project"
+  location = "EU"
+}
+
+resource "google_storage_bucket_acl" "pass7_acl" {
+  bucket      = google_container_registry.pass7.id
+  role_entity = ["READER:user-jane@example.com"]
+}
+
+resource "google_container_registry" "fail9" {
+  project  = "my-project"
+  location = "EU"
+}
+
+resource "google_storage_bucket_iam_policy" "fail9_policy" {
+  bucket = google_container_registry.fail9.id
+  policy_data = jsonencode({
+    bindings = [{
+      role    = "roles/storage.objectViewer"
+      members = ["allUsers"]
+    }]
+  })
+}
+
+resource "google_container_registry" "fail10" {
+  project  = "my-project"
+  location = "EU"
+}
+
+resource "google_storage_bucket_iam_policy" "fail10_policy" {
+  bucket      = google_container_registry.fail10.id
+  policy_data = "{\"bindings\":[{\"role\":\"roles/storage.objectViewer\",\"members\":[\"user:jane@example.com\"]},{\"role\":\"roles/storage.objectViewer\",\"members\":[\"allAuthenticatedUsers\"]}]}"
+}
+
+resource "google_container_registry" "fail11" {
+  project  = "my-project"
+  location = "EU"
+}
+
+resource "google_storage_bucket_acl" "fail11_acl" {
+  bucket         = google_container_registry.fail11.id
+  predefined_acl = "publicRead"
+}
+
+resource "google_container_registry" "fail12" {
+  project  = "my-project"
+  location = "EU"
+}
+
+resource "google_storage_bucket_acl" "fail12_acl" {
+  bucket      = google_container_registry.fail12.id
+  role_entity = ["READER:allUsers"]
+}
+
+resource "google_container_registry" "fail13" {
+  project  = "my-project"
+  location = "EU"
+}
+
+resource "google_storage_bucket_acl" "fail13_acl" {
+  bucket         = google_container_registry.fail13.id
+  predefined_acl = "authenticatedRead"
+}
