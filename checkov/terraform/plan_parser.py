@@ -459,6 +459,11 @@ def _get_resource_changes(template: dict[str, Any]) -> dict[str, dict[str, Any]]
 
     if resource_changes and isinstance(resource_changes, list):
         for resource in resource_changes:
+            # A deposed object (e.g. left behind by a failed create_before_destroy replacement) shares its address
+            # with the current object. It never appears in planned_values, so skip it instead of letting its
+            # 'delete' action and change keys overwrite the current object's entry.
+            if resource.get("deposed"):
+                continue
             resource_changes_map[resource["address"]] = resource
             changes = []
 
