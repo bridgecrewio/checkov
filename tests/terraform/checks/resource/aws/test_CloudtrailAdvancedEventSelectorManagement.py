@@ -29,6 +29,7 @@ class TestCloudtrailAdvancedEventSelectorManagement(unittest.TestCase):
             "aws_cloudtrail.fail_management_narrowed_by_event_source",
             "aws_cloudtrail.fail_management_disallowed_event_source_exclusion",
             "aws_cloudtrail.fail_multiple_event_categories",
+            "aws_cloudtrail.fail_data_with_dynamic_field_selector",
         }
         unknown_resources = {
             "aws_cloudtrail.unknown_no_advanced_selector",
@@ -37,6 +38,7 @@ class TestCloudtrailAdvancedEventSelectorManagement(unittest.TestCase):
             "aws_cloudtrail.unknown_dynamic_field_selector_first",
             "aws_cloudtrail.unknown_dynamic_field_selector_second",
             "aws_cloudtrail.unknown_variable_event_category",
+            "aws_cloudtrail.unknown_data_plus_dynamic_management_selector",
         }
 
         passed_check_resources = {c.resource for c in report.passed_checks}
@@ -73,6 +75,21 @@ class TestCloudtrailAdvancedEventSelectorManagement(unittest.TestCase):
             ]
         }
         self.assertEqual(check.scan_resource_conf(conf), CheckResult.PASSED)
+
+    def test_multi_check_run_order_with_dynamic_selector(self) -> None:
+        # Prior CloudTrail checks invoke handle_dynamic_values() on the shared resource dict.
+        runner = Runner()
+        current_dir = os.path.dirname(os.path.realpath(__file__))
+        test_files_dir = current_dir + "/example_CloudtrailAdvancedEventSelectorManagement"
+        report = runner.run(
+            root_folder=test_files_dir,
+            runner_filter=RunnerFilter(checks=["CKV_AWS_251", "CKV_AWS_36", "CKV_AWS_67", check.id]),
+        )
+        passed = {c.resource for c in report.passed_checks if c.check_id == check.id}
+        failed = {c.resource for c in report.failed_checks if c.check_id == check.id}
+        target = "aws_cloudtrail.unknown_data_plus_dynamic_management_selector"
+        self.assertNotIn(target, passed)
+        self.assertNotIn(target, failed)
 
 
 if __name__ == "__main__":

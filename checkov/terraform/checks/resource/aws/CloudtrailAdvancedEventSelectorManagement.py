@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from checkov.common.models.enums import CheckCategories, CheckResult
@@ -33,16 +34,13 @@ class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
     def scan_resource_conf(self, conf: dict[str, list[Any]]) -> CheckResult:
         raw_selectors = conf.get("advanced_event_selector")
         if not raw_selectors:
-            if self._has_dynamic_block(conf, "advanced_event_selector"):
-                return CheckResult.UNKNOWN
             return CheckResult.UNKNOWN
 
         selectors = force_list(raw_selectors)
         has_dynamic_selector = self._has_dynamic_block(conf, "advanced_event_selector")
         if has_dynamic_selector:
-            dynamic_count = self._count_dynamic_blocks(conf, "advanced_event_selector")
-            static_count = max(len(selectors) - dynamic_count, 0)
-            selectors = selectors[:static_count]
+            dynamic_templates = self._extract_dynamic_templates(conf, "advanced_event_selector")
+            selectors = [s for s in selectors if not any(s == tmpl for tmpl in dynamic_templates)]
 
         reads_covered = False
         writes_covered = False
@@ -68,19 +66,22 @@ class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
         return ["advanced_event_selector"]
 
     def _management_coverage(self, selector: dict[str, Any]) -> tuple[bool, bool, bool]:
-        if self._has_dynamic_block(selector, "field_selector"):
-            return False, False, True
-
+        has_dynamic_field = self._has_dynamic_block(selector, "field_selector")
         raw_field_selectors = selector.get("field_selector")
         if not raw_field_selectors:
-            return False, False, False
+            return False, False, has_dynamic_field
+
+        field_selectors = force_list(raw_field_selectors)
+        if has_dynamic_field:
+            dynamic_templates = self._extract_dynamic_templates(selector, "field_selector")
+            field_selectors = [fs for fs in field_selectors if not any(fs == tmpl for tmpl in dynamic_templates)]
 
         has_management_category = False
         sel_reads = True
         sel_writes = True
         sel_unknown = False
 
-        for field_selector in force_list(raw_field_selectors):
+        for field_selector in field_selectors:
             if not isinstance(field_selector, dict):
                 return False, False, self._is_variable_dependant(field_selector)
 
@@ -140,7 +141,7 @@ class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
             else:
                 return False, False, False
 
-        if sel_unknown:
+        if sel_unknown or has_dynamic_field:
             return False, False, True
         if not has_management_category:
             return False, False, False
@@ -152,31 +153,46 @@ class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
             return any(self._contains_variable(item) for item in raw)
         return self._is_variable_dependant(raw)
 
-    @staticmethod
-    def _has_dynamic_block(conf: dict[str, Any], block_name: str) -> bool:
+    @classmethod
+    def _has_dynamic_block(cls, conf: dict[str, Any], block_name: str) -> bool:
         dynamic_blocks = conf.get("dynamic")
         if not dynamic_blocks:
             return False
-        return any(isinstance(block, dict) and block_name in block for block in force_list(dynamic_blocks))
+        for block in force_list(dynamic_blocks):
+            parsed = cls._parse_dynamic_block(block)
+            if parsed is not None and block_name in parsed:
+                return True
+        return False
 
-    @staticmethod
-    def _count_dynamic_blocks(conf: dict[str, Any], block_name: str) -> int:
+    @classmethod
+    def _extract_dynamic_templates(cls, conf: dict[str, Any], block_name: str) -> list[Any]:
         dynamic_blocks = conf.get("dynamic")
         if not dynamic_blocks:
-            return 0
-        count = 0
+            return []
+        templates: list[Any] = []
         for block in force_list(dynamic_blocks):
-            if not isinstance(block, dict) or block_name not in block:
+            parsed = cls._parse_dynamic_block(block)
+            if parsed is None or block_name not in parsed:
                 continue
-            entry = block[block_name]
+            entry = parsed[block_name]
             if isinstance(entry, dict) and "content" in entry:
                 content = entry["content"]
-                count += len(content) if isinstance(content, list) else 1
+                templates.extend(content if isinstance(content, list) else [content])
             elif isinstance(entry, list):
-                count += len(entry)
+                templates.extend(entry)
             else:
-                count += 1
-        return count
+                templates.append(entry)
+        return templates
+
+    @staticmethod
+    def _parse_dynamic_block(block: Any) -> dict[str, Any] | None:
+        if isinstance(block, str):
+            try:
+                loaded = json.loads(block)
+            except ValueError:
+                return None
+            return loaded if isinstance(loaded, dict) else None
+        return block if isinstance(block, dict) else None
 
     @staticmethod
     def _has_other_operators(field_selector: dict[str, Any], allowed: str) -> bool:

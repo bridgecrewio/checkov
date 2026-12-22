@@ -197,6 +197,54 @@ resource "aws_cloudtrail" "fail_multiple_event_categories" {
   }
 }
 
+resource "aws_cloudtrail" "fail_data_with_dynamic_field_selector" {
+  name           = "fail-data-with-dynamic-field-selector"
+  s3_bucket_name = "example-cloudtrail-bucket"
+
+  advanced_event_selector {
+    name = "Data events with dynamic resource type filter"
+    field_selector {
+      field  = "eventCategory"
+      equals = ["Data"]
+    }
+    dynamic "field_selector" {
+      for_each = var.read_only_filters
+      content {
+        field  = "resources.type"
+        equals = [field_selector.value]
+      }
+    }
+  }
+}
+
+resource "aws_cloudtrail" "unknown_data_plus_dynamic_management_selector" {
+  name           = "unknown-data-plus-dynamic-management-selector"
+  s3_bucket_name = "example-cloudtrail-bucket"
+
+  advanced_event_selector {
+    name = "Static data events only"
+    field_selector {
+      field  = "eventCategory"
+      equals = ["Data"]
+    }
+    field_selector {
+      field  = "resources.type"
+      equals = ["AWS::S3::Object"]
+    }
+  }
+
+  dynamic "advanced_event_selector" {
+    for_each = var.dynamic_selectors
+    content {
+      name = advanced_event_selector.value.name
+      field_selector {
+        field  = "eventCategory"
+        equals = ["Management"]
+      }
+    }
+  }
+}
+
 resource "aws_cloudtrail" "unknown_no_advanced_selector" {
   name           = "unknown-no-advanced-selector"
   s3_bucket_name = "example-cloudtrail-bucket"
