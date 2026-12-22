@@ -30,6 +30,8 @@ class TestCloudtrailAdvancedEventSelectorManagement(unittest.TestCase):
             "aws_cloudtrail.fail_management_disallowed_event_source_exclusion",
             "aws_cloudtrail.fail_multiple_event_categories",
             "aws_cloudtrail.fail_data_with_dynamic_field_selector",
+            "aws_cloudtrail.fail_data_plus_dynamic_data_selector",
+            "aws_cloudtrail.fail_readonly_management_with_var_event_source",
         }
         unknown_resources = {
             "aws_cloudtrail.unknown_no_advanced_selector",

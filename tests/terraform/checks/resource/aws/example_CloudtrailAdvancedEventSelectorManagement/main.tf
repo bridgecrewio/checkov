@@ -275,6 +275,55 @@ variable "read_only_filters" {
   type = list(string)
 }
 
+variable "event_source" {
+  type = string
+}
+
+resource "aws_cloudtrail" "fail_data_plus_dynamic_data_selector" {
+  name           = "fail-data-plus-dynamic-data-selector"
+  s3_bucket_name = "example-cloudtrail-bucket"
+
+  advanced_event_selector {
+    name = "Static data events"
+    field_selector {
+      field  = "eventCategory"
+      equals = ["Data"]
+    }
+  }
+
+  dynamic "advanced_event_selector" {
+    for_each = var.dynamic_selectors
+    content {
+      name = advanced_event_selector.value.name
+      field_selector {
+        field  = "eventCategory"
+        equals = ["Data"]
+      }
+    }
+  }
+}
+
+resource "aws_cloudtrail" "fail_readonly_management_with_var_event_source" {
+  name           = "fail-readonly-management-with-var-event-source"
+  s3_bucket_name = "example-cloudtrail-bucket"
+
+  advanced_event_selector {
+    name = "Read-only management with variable eventSource exclusion"
+    field_selector {
+      field  = "eventCategory"
+      equals = ["Management"]
+    }
+    field_selector {
+      field  = "readOnly"
+      equals = ["true"]
+    }
+    field_selector {
+      field      = "eventSource"
+      not_equals = [var.event_source]
+    }
+  }
+}
+
 resource "aws_cloudtrail" "unknown_dynamic_advanced_selector" {
   name           = "unknown-dynamic-advanced-selector"
   s3_bucket_name = "example-cloudtrail-bucket"
