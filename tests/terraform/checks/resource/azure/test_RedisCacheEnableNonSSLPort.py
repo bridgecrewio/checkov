@@ -68,6 +68,40 @@ class TestRedisCacheEnableNonSSLPort(unittest.TestCase):
         scan_result = check.scan_resource_conf(conf=resource_conf)
         self.assertEqual(CheckResult.PASSED, scan_result)
 
+    def test_failure_v4(self):
+        hcl_res = hcl2.loads("""
+                    resource "azurerm_redis_cache" "example" {
+                      name                = "example-cache"
+                      location            = azurerm_resource_group.example.location
+                      resource_group_name = azurerm_resource_group.example.name
+                      capacity            = 2
+                      family              = "C"
+                      sku_name            = "Standard"
+                      non_ssl_port_enabled = true
+                      minimum_tls_version = "1.2"
+                    }
+                """)
+        resource_conf = hcl_res['resource'][0]['azurerm_redis_cache']['example']
+        scan_result = check.scan_resource_conf(conf=resource_conf)
+        self.assertEqual(CheckResult.FAILED, scan_result)
+
+    def test_success_v4(self):
+        hcl_res = hcl2.loads("""
+                    resource "azurerm_redis_cache" "example" {
+                      name                = "example-cache"
+                      location            = azurerm_resource_group.example.location
+                      resource_group_name = azurerm_resource_group.example.name
+                      capacity            = 2
+                      family              = "C"
+                      sku_name            = "Standard"
+                      non_ssl_port_enabled = false
+                      minimum_tls_version = "1.2"
+                    }
+                """)
+        resource_conf = hcl_res['resource'][0]['azurerm_redis_cache']['example']
+        scan_result = check.scan_resource_conf(conf=resource_conf)
+        self.assertEqual(CheckResult.PASSED, scan_result)
+
 
 if __name__ == '__main__':
     unittest.main()
