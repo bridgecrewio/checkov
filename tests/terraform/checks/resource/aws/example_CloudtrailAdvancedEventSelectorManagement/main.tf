@@ -234,12 +234,59 @@ resource "aws_cloudtrail" "unknown_data_plus_dynamic_management_selector" {
   }
 
   dynamic "advanced_event_selector" {
+    for_each = var.unresolved_dynamic_selectors
+    content {
+      name = advanced_event_selector.value.name
+      field_selector {
+        field  = "eventCategory"
+        equals = ["Management"]
+      }
+    }
+  }
+}
+
+# Checkov's HCL2 parser collapses both `default = []` and unresolved `for_each = var.*`
+# to `for_each: []`, so a dynamic Management selector paired with a static Data selector
+# stays UNKNOWN rather than falsely failing parameterized modules.
+resource "aws_cloudtrail" "unknown_data_plus_empty_dynamic_management_selector" {
+  name           = "fail-data-plus-empty-dynamic-management-selector"
+  s3_bucket_name = "example-cloudtrail-bucket"
+
+  advanced_event_selector {
+    name = "Static data events only"
+    field_selector {
+      field  = "eventCategory"
+      equals = ["Data"]
+    }
+    field_selector {
+      field  = "resources.type"
+      equals = ["AWS::S3::Object"]
+    }
+  }
+
+  dynamic "advanced_event_selector" {
     for_each = var.dynamic_selectors
     content {
       name = advanced_event_selector.value.name
       field_selector {
         field  = "eventCategory"
         equals = ["Management"]
+      }
+    }
+  }
+}
+
+resource "aws_cloudtrail" "unknown_empty_dynamic_data_selector" {
+  name           = "unknown-empty-dynamic-data-selector"
+  s3_bucket_name = "example-cloudtrail-bucket"
+
+  dynamic "advanced_event_selector" {
+    for_each = var.dynamic_selectors
+    content {
+      name = advanced_event_selector.value.name
+      field_selector {
+        field  = "eventCategory"
+        equals = ["Data"]
       }
     }
   }
@@ -277,6 +324,12 @@ variable "read_only_filters" {
 
 variable "event_source" {
   type = string
+}
+
+variable "unresolved_dynamic_selectors" {
+  type = list(object({
+    name = string
+  }))
 }
 
 resource "aws_cloudtrail" "fail_data_plus_dynamic_data_selector" {

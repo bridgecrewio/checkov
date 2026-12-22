@@ -43,20 +43,23 @@ class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
         writes_unknown = False
 
         if self._has_dynamic_block(conf, "advanced_event_selector"):
-            dynamic_templates = self._extract_dynamic_templates(conf, "advanced_event_selector")
-            selectors = [s for s in selectors if not any(s == tmpl for tmpl in dynamic_templates)]
-            if not dynamic_templates:
+            all_templates, has_opaque_active = self._extract_dynamic_templates(conf, "advanced_event_selector")
+            selectors = [s for s in selectors if not any(s == tmpl for tmpl in all_templates)]
+            # If no static selectors exist, an empty dynamic for_each keeps CloudTrail's
+            # default Management logging; return UNKNOWN instead of failing on the template.
+            if not selectors:
+                return CheckResult.UNKNOWN
+            if has_opaque_active:
                 reads_unknown = True
                 writes_unknown = True
-            else:
-                for tmpl in dynamic_templates:
-                    if not isinstance(tmpl, dict):
-                        reads_unknown = True
-                        writes_unknown = True
-                        continue
-                    t_reads, t_writes, t_reads_unk, t_writes_unk = self._management_coverage(tmpl)
-                    reads_unknown = reads_unknown or t_reads or t_reads_unk
-                    writes_unknown = writes_unknown or t_writes or t_writes_unk
+            for tmpl in all_templates:
+                if not isinstance(tmpl, dict):
+                    reads_unknown = True
+                    writes_unknown = True
+                    continue
+                t_reads, t_writes, t_reads_unk, t_writes_unk = self._management_coverage(tmpl)
+                reads_unknown = reads_unknown or t_reads or t_reads_unk
+                writes_unknown = writes_unknown or t_writes or t_writes_unk
 
         for selector in selectors:
             if not isinstance(selector, dict):
@@ -87,8 +90,8 @@ class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
 
         field_selectors = force_list(raw_field_selectors)
         if has_dynamic_field:
-            dynamic_templates = self._extract_dynamic_templates(selector, "field_selector")
-            field_selectors = [fs for fs in field_selectors if not any(fs == tmpl for tmpl in dynamic_templates)]
+            all_field_templates, _ = self._extract_dynamic_templates(selector, "field_selector")
+            field_selectors = [fs for fs in field_selectors if not any(fs == tmpl for tmpl in all_field_templates)]
 
         has_management_category = False
         sel_reads = True
@@ -182,24 +185,34 @@ class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
         return False
 
     @classmethod
-    def _extract_dynamic_templates(cls, conf: dict[str, Any], block_name: str) -> list[Any]:
+    def _extract_dynamic_templates(cls, conf: dict[str, Any], block_name: str) -> tuple[list[Any], bool]:
+        # Note: Checkov's HCL2 parser/renderer collapses unresolved `for_each = var.*`
+        # to `for_each: []` alongside `default = []`, so we cannot distinguish known-empty
+        # collections from unresolved variable collections at check time.
         dynamic_blocks = conf.get("dynamic")
         if not dynamic_blocks:
-            return []
-        templates: list[Any] = []
+            return [], False
+        all_templates: list[Any] = []
+        has_opaque_active = False
         for block in force_list(dynamic_blocks):
             parsed = cls._parse_dynamic_block(block)
             if parsed is None or block_name not in parsed:
                 continue
             entry = parsed[block_name]
+            extracted: list[Any]
             if isinstance(entry, dict) and "content" in entry:
                 content = entry["content"]
-                templates.extend(content if isinstance(content, list) else [content])
+                extracted = content if isinstance(content, list) else [content]
             elif isinstance(entry, list):
-                templates.extend(entry)
+                extracted = entry
             else:
-                templates.append(entry)
-        return templates
+                extracted = [entry]
+            if not extracted:
+                has_opaque_active = True
+            all_templates.extend(extracted)
+        if not all_templates:
+            has_opaque_active = True
+        return all_templates, has_opaque_active
 
     @staticmethod
     def _parse_dynamic_block(block: Any) -> dict[str, Any] | None:

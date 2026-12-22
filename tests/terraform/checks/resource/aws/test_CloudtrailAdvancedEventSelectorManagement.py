@@ -41,6 +41,8 @@ class TestCloudtrailAdvancedEventSelectorManagement(unittest.TestCase):
             "aws_cloudtrail.unknown_dynamic_field_selector_second",
             "aws_cloudtrail.unknown_variable_event_category",
             "aws_cloudtrail.unknown_data_plus_dynamic_management_selector",
+            "aws_cloudtrail.unknown_data_plus_empty_dynamic_management_selector",
+            "aws_cloudtrail.unknown_empty_dynamic_data_selector",
         }
 
         passed_check_resources = {c.resource for c in report.passed_checks}
