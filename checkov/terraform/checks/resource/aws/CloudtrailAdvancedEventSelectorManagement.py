@@ -14,6 +14,12 @@ _OPERATOR_KEYS = (
     "not_starts_with",
     "not_ends_with",
 )
+_ALLOWED_MANAGEMENT_EVENT_SOURCE_EXCLUSIONS = frozenset(
+    {
+        "kms.amazonaws.com",
+        "rdsdata.amazonaws.com",
+    }
+)
 
 
 class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
@@ -25,70 +31,89 @@ class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
         super().__init__(name=name, id=id, categories=categories, supported_resources=supported_resources)
 
     def scan_resource_conf(self, conf: dict[str, list[Any]]) -> CheckResult:
-        dynamic_blocks = conf.get("dynamic")
-        if dynamic_blocks and any(
-            isinstance(block, dict) and "advanced_event_selector" in block for block in force_list(dynamic_blocks)
-        ):
-            return CheckResult.UNKNOWN
-
         raw_selectors = conf.get("advanced_event_selector")
         if not raw_selectors:
+            if self._has_dynamic_block(conf, "advanced_event_selector"):
+                return CheckResult.UNKNOWN
             return CheckResult.UNKNOWN
 
         selectors = force_list(raw_selectors)
+        has_dynamic_selector = self._has_dynamic_block(conf, "advanced_event_selector")
+        if has_dynamic_selector:
+            dynamic_count = self._count_dynamic_blocks(conf, "advanced_event_selector")
+            static_count = max(len(selectors) - dynamic_count, 0)
+            selectors = selectors[:static_count]
+
         reads_covered = False
         writes_covered = False
+        has_unknown = has_dynamic_selector
 
         for selector in selectors:
             if not isinstance(selector, dict):
-                return CheckResult.UNKNOWN
+                has_unknown = True
+                continue
 
-            sel_reads, sel_writes = self._management_coverage(selector)
+            sel_reads, sel_writes, sel_unknown = self._management_coverage(selector)
             reads_covered = reads_covered or sel_reads
             writes_covered = writes_covered or sel_writes
+            has_unknown = has_unknown or sel_unknown
             if reads_covered and writes_covered:
                 return CheckResult.PASSED
 
+        if has_unknown:
+            return CheckResult.UNKNOWN
         return CheckResult.FAILED
 
     def get_evaluated_keys(self) -> list[str]:
         return ["advanced_event_selector"]
 
-    @classmethod
-    def _management_coverage(cls, selector: dict[str, Any]) -> tuple[bool, bool]:
+    def _management_coverage(self, selector: dict[str, Any]) -> tuple[bool, bool, bool]:
+        if self._has_dynamic_block(selector, "field_selector"):
+            return False, False, True
+
         raw_field_selectors = selector.get("field_selector")
         if not raw_field_selectors:
-            return False, False
-
-        field_selectors = force_list(raw_field_selectors)
-        if not field_selectors:
-            return False, False
+            return False, False, False
 
         has_management_category = False
         sel_reads = True
         sel_writes = True
+        sel_unknown = False
 
-        for field_selector in field_selectors:
+        for field_selector in force_list(raw_field_selectors):
             if not isinstance(field_selector, dict):
-                return False, False
+                return False, False, self._is_variable_dependant(field_selector)
 
-            field_name = cls._extract_single_str(field_selector.get("field"))
+            raw_field = field_selector.get("field")
+            if self._contains_variable(raw_field):
+                sel_unknown = True
+                continue
+
+            field_name = self._extract_single_str(raw_field)
             if field_name is None:
-                return False, False
+                return False, False, False
 
             if field_name == "eventCategory":
-                if cls._has_other_operators(field_selector, allowed="equals"):
-                    return False, False
-                values = cls._extract_values(field_selector.get("equals"))
-                if not values or "Management" not in values:
-                    return False, False
+                if self._has_other_operators(field_selector, allowed="equals"):
+                    return False, False, False
+                raw_equals = field_selector.get("equals")
+                if self._contains_variable(raw_equals):
+                    sel_unknown = True
+                    continue
+                values = self._extract_values(raw_equals)
+                if values != ["Management"]:
+                    return False, False, False
                 has_management_category = True
             elif field_name == "readOnly":
-                if cls._has_other_operators(field_selector, allowed="equals"):
-                    return False, False
-                values = cls._extract_values(field_selector.get("equals"))
+                if self._has_other_operators(field_selector, allowed="equals"):
+                    return False, False, False
+                raw_equals = field_selector.get("equals")
+                if self._contains_variable(raw_equals):
+                    sel_unknown = True
+                    continue
+                values = self._extract_values(raw_equals)
                 if not values:
-                    return False, False
+                    return False, False, False
 
                 has_true = False
                 has_false = False
@@ -98,31 +123,72 @@ class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
                     elif value == "false" or value is False:
                         has_false = True
                     else:
-                        return False, False
+                        return False, False, False
 
                 sel_reads = sel_reads and has_true
                 sel_writes = sel_writes and has_false
             elif field_name == "eventSource":
-                if cls._has_other_operators(field_selector, allowed="not_equals"):
-                    return False, False
-                if cls._extract_values(field_selector.get("not_equals")) is None:
-                    return False, False
+                if self._has_other_operators(field_selector, allowed="not_equals"):
+                    return False, False, False
+                raw_not_equals = field_selector.get("not_equals")
+                if self._contains_variable(raw_not_equals):
+                    sel_unknown = True
+                    continue
+                values = self._extract_values(raw_not_equals)
+                if not values or any(v not in _ALLOWED_MANAGEMENT_EVENT_SOURCE_EXCLUSIONS for v in values):
+                    return False, False, False
             else:
-                return False, False
+                return False, False, False
 
+        if sel_unknown:
+            return False, False, True
         if not has_management_category:
-            return False, False
+            return False, False, False
 
-        return sel_reads, sel_writes
+        return sel_reads, sel_writes, False
+
+    def _contains_variable(self, raw: Any) -> bool:
+        if isinstance(raw, list):
+            return any(self._contains_variable(item) for item in raw)
+        return self._is_variable_dependant(raw)
+
+    @staticmethod
+    def _has_dynamic_block(conf: dict[str, Any], block_name: str) -> bool:
+        dynamic_blocks = conf.get("dynamic")
+        if not dynamic_blocks:
+            return False
+        return any(isinstance(block, dict) and block_name in block for block in force_list(dynamic_blocks))
+
+    @staticmethod
+    def _count_dynamic_blocks(conf: dict[str, Any], block_name: str) -> int:
+        dynamic_blocks = conf.get("dynamic")
+        if not dynamic_blocks:
+            return 0
+        count = 0
+        for block in force_list(dynamic_blocks):
+            if not isinstance(block, dict) or block_name not in block:
+                continue
+            entry = block[block_name]
+            if isinstance(entry, dict) and "content" in entry:
+                content = entry["content"]
+                count += len(content) if isinstance(content, list) else 1
+            elif isinstance(entry, list):
+                count += len(entry)
+            else:
+                count += 1
+        return count
 
     @staticmethod
     def _has_other_operators(field_selector: dict[str, Any], allowed: str) -> bool:
         for operator in _OPERATOR_KEYS:
             if operator == allowed:
                 continue
-            value = field_selector.get(operator)
-            if value not in (None, [], [[]]):
-                return True
+            for item in force_list(field_selector.get(operator)):
+                if isinstance(item, list):
+                    if any(inner is not None for inner in item):
+                        return True
+                elif item is not None:
+                    return True
         return False
 
     @staticmethod
@@ -144,11 +210,11 @@ class CloudtrailAdvancedEventSelectorManagement(BaseResourceCheck):
                 for inner in item:
                     if isinstance(inner, (str, bool)):
                         flattened.append(inner)
-                    else:
+                    elif inner is not None:
                         return None
             elif isinstance(item, (str, bool)):
                 flattened.append(item)
-            else:
+            elif item is not None:
                 return None
         return flattened
 
