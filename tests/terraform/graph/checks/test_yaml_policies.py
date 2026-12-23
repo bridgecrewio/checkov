@@ -547,6 +547,9 @@ class TestYamlPolicies(unittest.TestCase):
     def test_LBTargetGroup(self):
         self.go("LBTargetGroup")
 
+    def test_RedshiftClusterLogging(self):
+        self.go("RedshiftClusterLogging")
+
     def test_AzureSpringCloudTLSDisabled(self):
         self.go("AzureSpringCloudTLSDisabled")
 
