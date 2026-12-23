@@ -108,3 +108,22 @@ resource "aws_kms_key" "pass_4" {
 }
 POLICY
 }
+
+resource "aws_kms_key_policy" "pass_5" {
+  key_id = aws_kms_key.pass_0.id
+  policy = <<POLICY
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::111122223333:root"
+      },
+      "Action": "kms:*",
+      "Resource": "*"
+    }
+  ]
+}
+POLICY
+}
