@@ -13,26 +13,39 @@ definition:
       value:
         - "HTTPS"
         - "TLS"
-    - and:
-      - cond_type: "attribute"
-        resource_types:
-          - "aws_alb_listener"
-          - "aws_lb_listener"
-        attribute: "ssl_policy"
-        operator: "exists"  # The default is ELBSecurityPolicy-2016-08 which is weak
-      - cond_type: "attribute"
-        resource_types:
-        - "aws_alb_listener"
-        - "aws_lb_listener"
-        attribute: "ssl_policy"
-        operator: "not_within"
-        value:
-          - "ELBSecurityPolicy-2016-08"
-          - "ELBSecurityPolicy-2015-05"
-          - "ELBSecurityPolicy-TLS-1-0-2015-04"
-          - "ELBSecurityPolicy-TLS-1-1-2017-01"
-          - "ELBSecurityPolicy-2015-03"
-          - "ELBSecurityPolicy-2015-02"
-          - "ELBSecurityPolicy-2014-10"
-          - "ELBSecurityPolicy-Default"
-          - "ELBSecurityPolicy-2014-01"
+    # Allowlist of the TLS 1.2 and TLS 1.3 policy families, aligned with
+    # CKV_AWS_103 but without its broad ELBSecurityPolicy-TLS13 prefix,
+    # which also matches the TLS 1.0 and TLS 1.1 policies
+    # (ELBSecurityPolicy-TLS13-1-0-2021-06 and -1-1-2021-06). The previous
+    # denylist let those, ELBSecurityPolicy-FS-1-1-2019-08, and any
+    # unrecognised policy name pass. A missing ssl_policy also fails,
+    # because the default ELBSecurityPolicy-2016-08 is weak.
+    - or:
+        - cond_type: "attribute"
+          resource_types:
+            - "aws_alb_listener"
+            - "aws_lb_listener"
+          attribute: "ssl_policy"
+          operator: "starting_with"
+          value: "ELBSecurityPolicy-FS-1-2"
+        - cond_type: "attribute"
+          resource_types:
+            - "aws_alb_listener"
+            - "aws_lb_listener"
+          attribute: "ssl_policy"
+          operator: "starting_with"
+          value: "ELBSecurityPolicy-TLS-1-2"
+        - cond_type: "attribute"
+          resource_types:
+            - "aws_alb_listener"
+            - "aws_lb_listener"
+          attribute: "ssl_policy"
+          operator: "starting_with"
+          value: "ELBSecurityPolicy-TLS13-1-2"
+        - cond_type: "attribute"
+          resource_types:
+            - "aws_alb_listener"
+            - "aws_lb_listener"
+          attribute: "ssl_policy"
+          operator: "starting_with"
+          value: "ELBSecurityPolicy-TLS13-1-3"
