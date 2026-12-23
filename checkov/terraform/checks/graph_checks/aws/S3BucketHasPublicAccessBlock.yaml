@@ -27,3 +27,15 @@ definition:
       operator: equals
       resource_types:
         - aws_s3_bucket_public_access_block
+    - cond_type: attribute
+      attribute: ignore_public_acls
+      value: true
+      operator: equals
+      resource_types:
+        - aws_s3_bucket_public_access_block
+    - cond_type: attribute
+      attribute: restrict_public_buckets
+      value: true
+      operator: equals
+      resource_types:
+        - aws_s3_bucket_public_access_block
