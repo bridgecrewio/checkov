@@ -3,15 +3,23 @@ metadata:
   name: "Ensure AWS SQS uses CMK not AWS default keys for encryption"
   category: "ENCRYPTION"
 definition:
-  or:
+  and:
     - cond_type: "attribute"
       resource_types:
         - "aws_sqs_queue"
       attribute: "kms_master_key_id"
-      operator: "not_exists"
+      operator: "exists"
     - cond_type: "attribute"
       resource_types:
         - "aws_sqs_queue"
       attribute: "kms_master_key_id"
       operator: "not_equals"
+      value: ""
+    # not_contains also covers the alias ARN form
+    # (arn:aws:kms:<region>:<account>:alias/aws/sqs), not just the bare alias.
+    - cond_type: "attribute"
+      resource_types:
+        - "aws_sqs_queue"
+      attribute: "kms_master_key_id"
+      operator: "not_contains"
       value: "alias/aws/sqs"

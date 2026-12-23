@@ -1,6 +1,10 @@
 pass:
-    - "aws_sqs_queue.pass_notexists"
-    - "aws_sqs_queue.pass_different_start"
+    - "aws_sqs_queue.pass_cmk_alias"
+    - "aws_sqs_queue.pass_cmk_arn"
 
 fail:
     - "aws_sqs_queue.fail"
+    - "aws_sqs_queue.fail_alias_arn"
+    - "aws_sqs_queue.fail_no_kms_key"
+    - "aws_sqs_queue.fail_sqs_managed_sse"
+    - "aws_sqs_queue.fail_empty_kms_key"
