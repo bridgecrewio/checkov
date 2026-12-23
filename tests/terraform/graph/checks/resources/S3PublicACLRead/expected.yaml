@@ -4,6 +4,7 @@ pass:
   - "aws_s3_bucket.no_acl"
   - "aws_s3_bucket.no_grant"
   - "aws_s3_bucket.grant_onwer"
+  - "aws_s3_bucket.inline_grant_canonical_user"
   - "aws_s3_bucket.public_read"
 fail:
   - "aws_s3_bucket.public_read"
@@ -15,3 +16,5 @@ fail:
   - "aws_s3_bucket.website_v4"
   - "aws_s3_bucket.authenticated_read_v4"
   - "aws_s3_bucket.grant_public_read_all"
+  - "aws_s3_bucket.inline_grant_allusers_read"
+  - "aws_s3_bucket.inline_grant_authenticated_read"
