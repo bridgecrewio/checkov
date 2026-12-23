@@ -26,52 +26,21 @@ class Seccomp(BaseK8Check):
         metadata = {}
 
         if conf['kind'] == 'Pod':
-            security_profile = find_in_dict(conf, 'spec/securityContext/seccompProfile/type')
-            if security_profile:
-                return CheckResult.PASSED if security_profile == 'RuntimeDefault' else CheckResult.FAILED
+            pod_spec = conf.get("spec")
+        elif conf['kind'] == 'CronJob':
+            pod_spec = find_in_dict(input_dict=conf, key_path="spec/jobTemplate/spec/template/spec")
+        else:
+            pod_spec = find_in_dict(input_dict=conf, key_path="spec/template/spec")
+
+        if isinstance(pod_spec, dict):
+            result = self._check_seccomp_profiles(pod_spec)
+            if result:
+                return result
+
+        if conf['kind'] == 'Pod':
             if "metadata" in conf:
                 metadata = conf["metadata"]
-            if "spec" in conf and isinstance(conf["spec"], dict):
-                containers = conf["spec"].get("containers")
-                if containers:
-                    containers = force_list(containers)
-                    num_containers = len(containers)
-                    passed_containers = 0
-                    for container in containers:
-                        security_profile = find_in_dict(container, "securityContext/seccompProfile/type")
-                        if security_profile:
-                            if security_profile == "RuntimeDefault":
-                                passed_containers += 1
-                            else:
-                                return CheckResult.FAILED
-                    if passed_containers == num_containers:
-                        return CheckResult.PASSED
-
-        if conf['kind'] in ['Deployment', 'StatefulSet', 'DaemonSet', 'Job', 'ReplicaSet']:
-            security_profile = find_in_dict(conf, 'spec/template/spec/securityContext/seccompProfile/type')
-            if security_profile:
-                return CheckResult.PASSED if security_profile == 'RuntimeDefault' else CheckResult.FAILED
-
-            if "spec" in conf and isinstance(conf["spec"], dict):
-                template_spec = conf["spec"].get("template", {})
-                if isinstance(template_spec, dict):
-                    template_spec = template_spec.get("spec", {})
-                    if isinstance(template_spec, dict):
-                        containers = template_spec.get("containers")
-                        if containers:
-                            containers = force_list(containers)
-                            num_containers = len(containers)
-                            passed_containers = 0
-                            for container in containers:
-                                security_profile = find_in_dict(container, "securityContext/seccompProfile/type")
-                                if security_profile:
-                                    if security_profile == "RuntimeDefault":
-                                        passed_containers += 1
-                                    else:
-                                        return CheckResult.FAILED
-                            if passed_containers == num_containers:
-                                return CheckResult.PASSED
-
+        elif conf['kind'] in ['Deployment', 'StatefulSet', 'DaemonSet', 'Job', 'ReplicaSet']:
             metadata = find_in_dict(input_dict=conf, key_path="spec/template/metadata")
             if not metadata and "metadata" in conf:
                 metadata = conf["metadata"]
@@ -82,10 +51,6 @@ class Seccomp(BaseK8Check):
                     inner_spec = inner_template["spec"]
                     if "metadata" in inner_spec:
                         metadata = inner_spec["metadata"]
-                    elif "securityContext" in inner_spec:
-                        security_profile = inner_spec["securityContext"].get("seccompProfile", {}).get("type")
-                        if security_profile == 'RuntimeDefault':
-                            return CheckResult.PASSED
                 if "metadata" in inner_template:
                     metadata = inner_template["metadata"]
 
@@ -101,6 +66,23 @@ class Seccomp(BaseK8Check):
                             if "docker/default" in annotation[key] or "runtime/default" in annotation[key]:
                                 return CheckResult.PASSED
         return CheckResult.FAILED
+
+    def _check_seccomp_profiles(self, pod_spec: dict[str, Any]) -> CheckResult | None:
+        """Returns None if the seccompProfile fields don't decide the result"""
+        pod_profile = find_in_dict(pod_spec, "securityContext/seccompProfile/type")
+        containers = force_list(pod_spec.get("containers") or []) + force_list(pod_spec.get("initContainers") or [])
+        profiles = [pod_profile]
+        if containers:
+            # a container-level profile overrides the pod-level one
+            profiles = [
+                find_in_dict(container, "securityContext/seccompProfile/type") or pod_profile
+                for container in containers
+            ]
+        if any(profile and profile != "RuntimeDefault" for profile in profiles):
+            return CheckResult.FAILED
+        if all(profiles):
+            return CheckResult.PASSED
+        return None
 
 
 check = Seccomp()
