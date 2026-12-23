@@ -3,9 +3,30 @@ metadata:
   name: "Ensure S3 Bucket does not allow access to all Authenticated users"
   category: "IAM"
 definition:
-  cond_type: "attribute"
-  resource_types:
-    - "aws_s3_bucket_acl"
-  attribute: "access_control_policy.grant.*.grantee.uri"
-  operator: "not_equals"  
-  value: "http://acs.amazonaws.com/groups/global/AuthenticatedUsers"
+  and:
+    # The authenticated-read canned ACL grants READ to the AuthenticatedUsers
+    # group, whether it is set on the bucket or on the ACL resource.
+    - cond_type: "attribute"
+      resource_types:
+        - "aws_s3_bucket"
+        - "aws_s3_bucket_acl"
+      attribute: "acl"
+      operator: "not_equals"
+      value: "authenticated-read"
+    # No grant in an access_control_policy may name the AuthenticatedUsers
+    # group, for any permission.
+    - cond_type: "attribute"
+      resource_types:
+        - "aws_s3_bucket"
+        - "aws_s3_bucket_acl"
+      attribute: "access_control_policy.grant.*.grantee.uri"
+      operator: "not_equals"
+      value: "http://acs.amazonaws.com/groups/global/AuthenticatedUsers"
+    # The same applies to inline grant blocks on the bucket itself.
+    - cond_type: "attribute"
+      resource_types:
+        - "aws_s3_bucket"
+        - "aws_s3_bucket_acl"
+      attribute: "grant.*.uri"
+      operator: "not_equals"
+      value: "http://acs.amazonaws.com/groups/global/AuthenticatedUsers"

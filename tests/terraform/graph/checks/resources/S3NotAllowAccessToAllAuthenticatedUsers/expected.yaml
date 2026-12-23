@@ -1,5 +1,13 @@
 pass:
   - "aws_s3_bucket_acl.pass"
+  - "aws_s3_bucket_acl.pass_canned_private"
+  - "aws_s3_bucket.pass_no_acl"
+  - "aws_s3_bucket.pass_inline_canned_private"
+  - "aws_s3_bucket.pass_inline_grant_canonical_user"
 fail:
   - "aws_s3_bucket_acl.fail_1"
   - "aws_s3_bucket_acl.fail_2"
+  - "aws_s3_bucket_acl.fail_canned_authenticated_read"
+  - "aws_s3_bucket.fail_inline_canned_authenticated_read"
+  - "aws_s3_bucket.fail_inline_grant_authenticated_write_acp"
+  - "aws_s3_bucket.fail_inline_grant_authenticated_read"
