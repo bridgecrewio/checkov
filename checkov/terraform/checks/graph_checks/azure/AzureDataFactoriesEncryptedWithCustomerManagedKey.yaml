@@ -9,9 +9,8 @@ definition:
       value:
         - azurerm_data_factory
       operator: within
-    - cond_type: connection
-      operator: exists
+    - cond_type: attribute
       resource_types:
         - azurerm_data_factory
-      connected_resource_types:
-        - azurerm_data_factory_linked_service_key_vault
+      attribute: customer_managed_key_id
+      operator: exists
