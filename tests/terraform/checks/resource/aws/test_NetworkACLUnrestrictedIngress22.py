@@ -21,6 +21,9 @@ class TestNetworkACLUnrestrictedIngress22(unittest.TestCase):
             "aws_network_acl.pass",
             "aws_network_acl.pass2",
             "aws_network_acl.pass3",
+            "aws_network_acl.pass_deny_ipv4_allow_ipv4",
+            "aws_network_acl.pass_deny_ipv6_allow_ipv6",
+            "aws_network_acl.pass_deny_both_allow_both",
             "aws_network_acl_rule.pass",
             "aws_network_acl_rule.pass2",
             "aws_network_acl_rule.pass3"
@@ -30,6 +33,8 @@ class TestNetworkACLUnrestrictedIngress22(unittest.TestCase):
             "aws_network_acl.fail2",
             "aws_network_acl.fail3",
             "aws_network_acl.fail4",
+            "aws_network_acl.fail_deny_ipv4_allow_ipv6",
+            "aws_network_acl.fail_deny_ipv6_allow_ipv4",
             "aws_network_acl_rule.fail",
             "aws_network_acl_rule.fail2",
             "aws_network_acl_rule.public_ingress",
