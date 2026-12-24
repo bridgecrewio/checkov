@@ -3,7 +3,9 @@ from typing import Optional
 
 from checkov.common.bridgecrew.check_type import CheckType
 from checkov.common.bridgecrew.severities import Severity, Severities, BcSeverities
+from checkov.common.models.enums import CheckCategories, CheckResult
 from checkov.kubernetes.checks.resource.base_registry import Registry
+from checkov.kubernetes.checks.resource.base_spec_check import BaseK8Check
 from checkov.runner_filter import RunnerFilter
 
 
@@ -198,6 +200,36 @@ class TestRunnerFilter(unittest.TestCase):
         config = {"metadata": {"namespace": "not_matched"}}
         check = TestCheck('CKV_1')
         self.assertTrue(instance._should_run_scan(check, config, run_filter, CheckType.KUBERNETES))
+
+
+
+class RaisingK8sCheck(BaseK8Check):
+    def __init__(self):
+        super().__init__(
+            name='Raising check',
+            id='CKV_K8S_RAISING_TEST',
+            categories=[CheckCategories.KUBERNETES],
+            supported_entities=['RaisingCheckTest'],
+        )
+
+    def scan_spec_conf(self, conf):
+        raise RuntimeError('check failed')
+
+
+class TestRegistryScan(unittest.TestCase):
+    def test_scan_contains_check_exception(self):
+        check = RaisingK8sCheck()
+        registry = Registry('kubernetes')
+        registry.register(check)
+
+        results = registry.scan(
+            scanned_file='example.yaml',
+            entity={'kind': 'RaisingCheckTest', 'spec': {}},
+            skipped_checks=[],
+            runner_filter=RunnerFilter(),
+        )
+
+        self.assertEqual(results[check]['result'], CheckResult.UNKNOWN)
 
 
 if __name__ == '__main__':
