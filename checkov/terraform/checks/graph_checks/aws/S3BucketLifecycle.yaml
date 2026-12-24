@@ -16,8 +16,15 @@ definition:
           connected_resource_types:
             - aws_s3_bucket_lifecycle_configuration
           operator: exists
+        - cond_type: attribute
+          resource_types:
+            - aws_s3_bucket_lifecycle_configuration
+          attribute: rule.*.status
+          operator: equals
+          value: Enabled
     - cond_type: attribute
       resource_types:
         - aws_s3_bucket
-      attribute: lifecycle_rule
-      operator: exists
+      attribute: lifecycle_rule.*.enabled
+      operator: equals
+      value: true
