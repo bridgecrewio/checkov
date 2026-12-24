@@ -34,6 +34,22 @@ class TestRunnerFilter(unittest.TestCase):
         instance = RunnerFilter(checks=["BC_CHECK_1"])
         self.assertTrue(instance.should_run_check(check_id="CHECK_1", bc_check_id="BC_CHECK_1"))
 
+    def test_should_run_specific_enable_multiple_comma_separated_flags(self):
+        # e.g. `-c CHECK_1,CHECK_2 -c CHECK_3`
+        instance = RunnerFilter(checks=["CHECK_1,CHECK_2", "CHECK_3"])
+        self.assertTrue(instance.should_run_check(check_id="CHECK_1"))
+        self.assertTrue(instance.should_run_check(check_id="CHECK_2"))
+        self.assertTrue(instance.should_run_check(check_id="CHECK_3"))
+        self.assertFalse(instance.should_run_check(check_id="CHECK_4"))
+
+    def test_should_skip_specific_disable_multiple_comma_separated_flags(self):
+        # e.g. `--skip-check CHECK_1,CHECK_2 --skip-check CHECK_3`
+        instance = RunnerFilter(skip_checks=["CHECK_1,CHECK_2", "CHECK_3"])
+        self.assertFalse(instance.should_run_check(check_id="CHECK_1"))
+        self.assertFalse(instance.should_run_check(check_id="CHECK_2"))
+        self.assertFalse(instance.should_run_check(check_id="CHECK_3"))
+        self.assertTrue(instance.should_run_check(check_id="CHECK_4"))
+
     def test_should_run_wildcard_enable(self):
         instance = RunnerFilter(checks=["CHECK_*"])
         self.assertTrue(instance.should_run_check(check_id="CHECK_1"))

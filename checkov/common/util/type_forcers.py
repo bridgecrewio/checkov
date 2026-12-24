@@ -130,8 +130,8 @@ def convert_csv_string_arg_to_list(csv_string_arg: list[str] | str | None) -> li
         return []
     if isinstance(csv_string_arg, str):
         return csv_string_arg.split(',')
-    elif isinstance(csv_string_arg, list) and len(csv_string_arg) == 1:
-        return csv_string_arg[0].split(',')
+    elif isinstance(csv_string_arg, list):
+        return [item for arg in csv_string_arg for item in arg.split(',')]
     else:
         return csv_string_arg
 
