@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: override-passed
+spec:
+  securityContext:
+    seccompProfile:
+      type: Unconfined
+  containers:
+    - name: c
+      image: nginx:1.2
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cronjob-container-passed
+spec:
+  schedule: "0 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: c
+              image: nginx:1.2
+              securityContext:
+                seccompProfile:
+                  type: RuntimeDefault
+---
+apiVersion: v1
+kind: ReplicationController
+metadata:
+  name: rc-container-passed
+spec:
+  template:
+    spec:
+      containers:
+        - name: c
+          image: nginx:1.2
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
