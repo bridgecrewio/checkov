@@ -1,3 +1,4 @@
+import multiprocessing
 import os
 import unittest
 from unittest.mock import patch
@@ -119,6 +120,59 @@ class TestParallel(unittest.TestCase):
 
         results = list(runner.run_function(worker_task, [1, 2, 3, 4], group_size=2))
         self.assertEqual(results, [30, 40])
+
+    @patch.dict(os.environ, {'PYCHARM_HOSTED': '0'})
+    def test_fork_worker_exception_does_not_deadlock(self) -> None:
+        import platform as pf
+        if pf.system() == "Windows":
+            return
+        runner = ParallelRunner(workers_number=2, parallelization_type=ParallelizationType.FORK)
+        runner.type = ParallelizationType.FORK
+
+        def worker_task(x: int) -> bytes:
+            if x == 1:
+                raise ValueError("worker failed")
+            # larger than a pipe buffer, so the worker blocks in send() until the parent reads it
+            return b"x" * 1024 * 1024
+
+        children_before = multiprocessing.active_children()
+        with self.assertRaises(ValueError):
+            list(runner.run_function(worker_task, [1, 2, 3, 4], group_size=2))
+
+        # the parent stops at the error of item 1, while the results of items 2, 3 and 4 are still to come
+        self.assert_workers_end(children_before)
+
+    @patch.dict(os.environ, {'PYCHARM_HOSTED': '0'})
+    def test_fork_unfinished_iteration_does_not_deadlock(self) -> None:
+        import platform as pf
+        if pf.system() == "Windows":
+            return
+        runner = ParallelRunner(workers_number=2, parallelization_type=ParallelizationType.FORK)
+        runner.type = ParallelizationType.FORK
+
+        def worker_task(x: int) -> bytes:
+            # larger than a pipe buffer, so the worker blocks in send() until the parent reads it
+            return b"x" * 1024 * 1024
+
+        children_before = multiprocessing.active_children()
+        results = runner.run_function(worker_task, [1, 2, 3, 4], group_size=2)
+        next(results)
+        results.close()
+
+        # only one of the four results was read
+        self.assert_workers_end(children_before)
+
+    def assert_workers_end(self, children_before: list) -> None:
+        workers = [child for child in multiprocessing.active_children() if child not in children_before]
+        try:
+            for worker in workers:
+                worker.join(timeout=10)
+            self.assertEqual([worker.name for worker in workers if worker.is_alive()], [])
+        finally:
+            for worker in workers:
+                if worker.is_alive():
+                    worker.kill()
+                    worker.join()
 
 if __name__ == "__main__":
     unittest.main()
