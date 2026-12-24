@@ -129,10 +129,15 @@ class ParallelRunner:
             process.start()
             child_conn.close()
 
-        if _INTERLEAVED_DRAIN_ENABLED:
-            yield from self._drain_interleaved(processes)
-        else:
-            yield from self._drain_sequential(processes)
+        try:
+            if _INTERLEAVED_DRAIN_ENABLED:
+                yield from self._drain_interleaved(processes)
+            else:
+                yield from self._drain_sequential(processes)
+        except BaseException:
+            # A worker reported an exception or the caller stopped iterating.
+            self._discard_unread_results(processes)
+            raise
 
     @staticmethod
     def _drain_sequential(
@@ -188,6 +193,28 @@ class ParallelRunner:
                 remaining[conn] -= 1
                 if remaining[conn] == 0:
                     del remaining[conn]
+
+    @staticmethod
+    def _discard_unread_results(
+        processes: Sequence[Tuple["BaseProcess", "Connection", int]],
+    ) -> None:
+        """Read and drop what the workers still send, until all of them are done.
+
+        A worker blocks in send() once its pipe is full. If nobody reads the pipe
+        any more, the worker never ends, and because the workers are not daemonic
+        the interpreter waits for them on exit: the process hangs instead of
+        ending with the error. The workers are left to finish instead of being
+        terminated, because they can have workers of their own.
+        """
+        open_conns = [parent_conn for _, parent_conn, _ in processes]
+        while open_conns:
+            for conn in cast(List["Connection"], mp_wait(open_conns)):
+                try:
+                    # The result is not used, so there is no need to unpickle it.
+                    conn.recv_bytes()
+                except (EOFError, OSError):
+                    # The worker is done and has closed its end of the pipe.
+                    open_conns.remove(conn)
 
     def _run_function_multiprocess_spawn(
         self, func: Callable[[Any], _T], items: list[Any], group_size: int | None,
