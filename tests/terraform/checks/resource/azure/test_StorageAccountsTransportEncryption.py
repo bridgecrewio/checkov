@@ -20,9 +20,11 @@ class TestStorageAccountsTransportEncryption(unittest.TestCase):
         passing_resources = {
             "azurerm_storage_account.default",
             "azurerm_storage_account.enabled",
+            "azurerm_storage_account.enabled_v4",
         }
         failing_resources = {
             "azurerm_storage_account.disabled",
+            "azurerm_storage_account.disabled_v4",
         }
 
         passed_check_resources = {c.resource for c in report.passed_checks}
