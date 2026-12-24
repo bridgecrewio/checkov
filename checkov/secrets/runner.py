@@ -52,6 +52,7 @@ from checkov.common.secrets.consts import ValidationStatus, VerifySecretsResult
 from checkov.secrets.coordinator import EnrichedSecret, SecretsCoordinator
 from checkov.secrets.plugins.load_detectors import get_runnable_plugins
 from checkov.secrets.git_history_store import GitHistorySecretStore
+from checkov.secrets.sealed_secrets import sealed_secret_value_lines
 from checkov.secrets.git_types import EnrichedPotentialSecret, PROHIBITED_FILES, Commit
 from checkov.secrets.scan_git_history import GitHistoryScanner
 from checkov.secrets.utils import filter_excluded_paths, EXCLUDED_PATHS
@@ -225,6 +226,11 @@ def _thread_safe_transient_settings(config: Dict[str, Any]) -> Generator[Any, No
 
 def should_filter_vault_secret(secret_value: str, check_id: str) -> bool:
     return 'vault:' in secret_value.lower() and check_id in ENTROPY_CHECK_IDS
+
+
+def should_filter_sealed_secret(file_path: str, line_number: int, check_id: str) -> bool:
+    """Bitnami SealedSecret ciphertext under spec.encryptedData is safe to commit, so entropy findings there are false positives."""
+    return check_id in ENTROPY_CHECK_IDS and line_number in sealed_secret_value_lines(file_path)
 
 
 def _get_secret_suppressions_ids() -> List[str]:
@@ -459,6 +465,9 @@ class Runner(BaseRunner[None, None, None]):
                 continue
             if secret.secret_value and should_filter_vault_secret(secret.secret_value, check_id):
                 logging.debug(f'Secret was filtered - this is a vault reference: {secret.secret_value}')
+                continue
+            if should_filter_sealed_secret(key, secret.line_number, check_id):
+                logging.debug(f'Secret was filtered - SealedSecret ciphertext in {key} line {secret.line_number}')
                 continue
             secret_key = f'{key}_{secret.line_number}_{secret.secret_hash}'
             # secret history
@@ -947,6 +956,9 @@ class Runner(BaseRunner[None, None, None]):
                         continue
                     if secret.secret_value and should_filter_vault_secret(secret.secret_value, check_id):
                         logging.debug(f'Secret was filtered - this is a vault reference: {secret.secret_value}')
+                        continue
+                    if should_filter_sealed_secret(_key, secret.line_number, check_id):
+                        logging.debug(f'Secret was filtered - SealedSecret ciphertext in {_key} line {secret.line_number}')
                         continue
 
                     content = content.replace(secret.secret_value, masking_value(secret.secret_value))
