@@ -88,7 +88,7 @@ def get_skipped_checks(entity_conf: dict[str, Any]) -> list[_SkippedCheck]:
         return skipped
     if "metadata" in entity_conf.keys():
         metadata = entity_conf["metadata"]
-    if metadata and "annotations" in metadata.keys() and metadata["annotations"] is not None:
+    if isinstance(metadata, dict) and "annotations" in metadata.keys() and metadata["annotations"] is not None:
         if isinstance(metadata["annotations"], dict):
             metadata["annotations"] = force_list(metadata["annotations"])
         for annotation in metadata["annotations"]:
@@ -138,10 +138,12 @@ def build_definitions_context(
     # iterate on the files
     for file_path, resources in definitions.items():
         for resource in resources[:]:
-            if resource.get("kind") == "List":
+            if isinstance(resource, dict) and resource.get("kind") == "List":
                 # this could be inefficient, if more than one 'List' object exists in the same file
                 resources = resources[:]
-                resources.extend(item for item in resource.get("items", []) if item)
+                items = resource.get("items")
+                if isinstance(items, list):
+                    resources.extend(item for item in items if isinstance(item, dict))
                 resources.remove(resource)
 
         # iterate on the resources
@@ -155,7 +157,7 @@ def build_definitions_context(
             relative_resource_path = None
             if 'metadata' in resource:
                 metadata = resource['metadata']
-                if 'annotations' in metadata and metadata['annotations'] is not None\
+                if isinstance(metadata, dict) and 'annotations' in metadata and metadata['annotations'] is not None\
                         and 'config.kubernetes.io/origin' in metadata['annotations']:
                     metadata_path = metadata['annotations']['config.kubernetes.io/origin']
                     if 'path:' in metadata_path:
@@ -238,13 +240,15 @@ def get_resource_id(resource: dict[str, Any] | None) -> str | None:
         return None
 
     resource_type = resource.get("kind", DEFAULT_NESTED_RESOURCE_TYPE)
-    metadata = resource.get("metadata") or {}
+    metadata = resource.get("metadata")
+    if not isinstance(metadata, dict):
+        return None
     namespace = metadata.get("namespace", "default")
     name = metadata.get("name")
     if name:
         return f'{resource_type}.{namespace}.{name}'
     labels = metadata.get("labels")
-    if labels:
+    if isinstance(labels, dict) and labels:
         return build_resource_id_from_labels(resource_type, namespace, labels, resource)
     return None
 

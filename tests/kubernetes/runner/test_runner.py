@@ -332,5 +332,79 @@ class TestRunnerValid(unittest.TestCase):
         get_graph_checks_registry("kubernetes").checks = []
 
 
+def test_runner_skips_list_with_string_items(tmp_path):
+    # a List with string items must not crash the scan (issue #7813)
+    (tmp_path / "list.yaml").write_text(
+        "apiVersion: v1\n"
+        "kind: List\n"
+        "items:\n"
+        "- placeholder\n"
+    )
+
+    report = Runner().run(root_folder=str(tmp_path), runner_filter=RunnerFilter(show_progress_bar=False))
+
+    assert report.get_summary()["parsing_errors"] == 0
+
+
+def test_runner_skips_list_items_without_api_version(tmp_path):
+    # saved `kubectl get -o json` output has List items without apiVersion;
+    # they have no context and must not crash the scan of valid manifests
+    # in the same directory (issue #7813)
+    (tmp_path / "workloads.json").write_text(
+        '{"apiVersion": "v1", "kind": "List", "items": ['
+        '{"kind": "Deployment", "metadata": {"name": "web"}, "spec": {"replicas": 1}}]}'
+    )
+    (tmp_path / "valid.yaml").write_text(
+        "apiVersion: v1\n"
+        "kind: Pod\n"
+        "metadata:\n"
+        "  name: nginx\n"
+        "spec:\n"
+        "  containers:\n"
+        "    - name: nginx\n"
+        "      image: nginx:1.25\n"
+    )
+
+    report = Runner().run(root_folder=str(tmp_path), runner_filter=RunnerFilter(show_progress_bar=False))
+
+    summary = report.get_summary()
+    assert summary["parsing_errors"] == 0
+    assert summary["passed"] + summary["failed"] > 0
+
+
+def test_runner_skips_job_without_name(tmp_path):
+    # a Job with only generateName has no resource id/context and must not
+    # crash the scan (issue #7813)
+    (tmp_path / "job.yaml").write_text(
+        "apiVersion: batch/v1\n"
+        "kind: Job\n"
+        "metadata:\n"
+        "  generateName: load-test-\n"
+        "spec:\n"
+        "  template:\n"
+        "    spec:\n"
+        "      restartPolicy: Never\n"
+        "      containers:\n"
+        "        - name: runner\n"
+        "          image: busybox:1.36\n"
+    )
+    (tmp_path / "valid.yaml").write_text(
+        "apiVersion: v1\n"
+        "kind: Pod\n"
+        "metadata:\n"
+        "  name: nginx\n"
+        "spec:\n"
+        "  containers:\n"
+        "    - name: nginx\n"
+        "      image: nginx:1.25\n"
+    )
+
+    report = Runner().run(root_folder=str(tmp_path), runner_filter=RunnerFilter(show_progress_bar=False))
+
+    summary = report.get_summary()
+    assert summary["parsing_errors"] == 0
+    assert summary["passed"] + summary["failed"] > 0
+
+
 if __name__ == '__main__':
     unittest.main()

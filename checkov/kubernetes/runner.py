@@ -149,8 +149,10 @@ class Runner(ImageReferencerMixin[None], BaseRunner[_KubernetesDefinitions, _Kub
     def spread_list_items(self) -> None:
         for _, file_conf in self.definitions.items():
             for resource in file_conf[:]:
-                if resource.get('kind') == "List":
-                    file_conf.extend(item for item in resource.get("items", []) if item)
+                if isinstance(resource, dict) and resource.get('kind') == "List":
+                    items = resource.get("items")
+                    if isinstance(items, list):
+                        file_conf.extend(item for item in items if isinstance(item, dict))
                     file_conf.remove(resource)
 
     def check_definitions(
@@ -166,6 +168,8 @@ class Runner(ImageReferencerMixin[None], BaseRunner[_KubernetesDefinitions, _Kub
             k8_file_path = f"/{os.path.relpath(file_abs_path, root_folder)}"
             # Run for each definition
             for entity_conf in self.definitions[k8_file]:
+                if not isinstance(entity_conf, dict):
+                    continue
                 entity_type = entity_conf.get("kind")
 
                 # Skip Kustomization Templates.
@@ -218,7 +222,12 @@ class Runner(ImageReferencerMixin[None], BaseRunner[_KubernetesDefinitions, _Kub
                 if not resource_id:
                     continue
 
-                entity_context = self.context[k8_file][resource_id]
+                entity_context = self.context.get(k8_file, {}).get(resource_id)
+                if entity_context is None:
+                    # resource was skipped when building the context (e.g. missing
+                    # apiVersion or name); skip its records instead of crashing
+                    logging.info(f"Skipping resource {resource_id} in {k8_file} without context")
+                    continue
 
                 record = Record(
                     check_id=check.id,
@@ -305,8 +314,9 @@ class Runner(ImageReferencerMixin[None], BaseRunner[_KubernetesDefinitions, _Kub
 
         if PARENT_RESOURCE_ID_KEY_NAME in entity:
             if entity[CustomAttributes.RESOURCE_TYPE] == "Pod":
-                # self.context not being None is checked in the caller method
-                entity_context = self.context[entity_file_path][entity[PARENT_RESOURCE_ID_KEY_NAME]]  # type:ignore[index]
+                entity_context = (self.context or {}).get(entity_file_path, {}).get(
+                    entity[PARENT_RESOURCE_ID_KEY_NAME], {}
+                )
             else:
                 logging.info(
                     "Unsupported nested resource type for Kubernetes graph edges. "
@@ -314,8 +324,7 @@ class Runner(ImageReferencerMixin[None], BaseRunner[_KubernetesDefinitions, _Kub
                 )
         else:
             entity_id = entity[CustomAttributes.ID]
-            # self.context not being None is checked in the caller method
-            entity_context = self.context[entity_file_path][entity_id]  # type:ignore[index]
+            entity_context = (self.context or {}).get(entity_file_path, {}).get(entity_id, {})
 
         return entity_context
 
