@@ -140,9 +140,13 @@ def build_definitions_context(
             continue
 
         for code_block in definition:
+            if not isinstance(code_block, dict):
+                # e.g. a commented-out task leaving a bare "-" parses as None;
+                # skip it instead of crashing the whole scan
+                continue
             if ResourceType.TASKS in code_block:
                 tasks = code_block[ResourceType.TASKS]
-                if tasks:  # Check if tasks is not empty
+                if isinstance(tasks, list) and tasks:  # Check if tasks is not empty
                     for task in tasks:
                         _process_blocks(definition_raw=definition_raw, file_path_context=file_path_context, task=task)
                 else:
