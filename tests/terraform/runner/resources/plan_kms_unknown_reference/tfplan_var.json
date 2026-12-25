@@ -1,0 +1,290 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.0",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_kms_key.this",
+          "mode": "managed",
+          "type": "aws_kms_key",
+          "name": "this",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "description": "KMS Key for App",
+            "enable_key_rotation": true
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.with_ref",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "with_ref",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "name": "app-logs",
+            "kms_key_id": null,
+            "retention_in_days": 0
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.no_key",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "no_key",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "name": "plain-logs",
+            "kms_key_id": null,
+            "retention_in_days": 0
+          }
+        },
+        {
+          "address": "aws_dynamodb_table.with_ref",
+          "mode": "managed",
+          "type": "aws_dynamodb_table",
+          "name": "with_ref",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "name": "app-table",
+            "hash_key": "id",
+            "server_side_encryption": [
+              {
+                "enabled": true
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_dynamodb_table.no_key",
+          "mode": "managed",
+          "type": "aws_dynamodb_table",
+          "name": "no_key",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "name": "plain-table",
+            "hash_key": "id"
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "aws_kms_key.this",
+      "mode": "managed",
+      "type": "aws_kms_key",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "description": "KMS Key for App",
+          "enable_key_rotation": true
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "key_id": true
+        }
+      }
+    },
+    {
+      "address": "aws_cloudwatch_log_group.with_ref",
+      "mode": "managed",
+      "type": "aws_cloudwatch_log_group",
+      "name": "with_ref",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "app-logs",
+          "kms_key_id": null,
+          "retention_in_days": 0
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "kms_key_id": true
+        }
+      }
+    },
+    {
+      "address": "aws_cloudwatch_log_group.no_key",
+      "mode": "managed",
+      "type": "aws_cloudwatch_log_group",
+      "name": "no_key",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "plain-logs",
+          "kms_key_id": null,
+          "retention_in_days": 0
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true
+        }
+      }
+    },
+    {
+      "address": "aws_dynamodb_table.with_ref",
+      "mode": "managed",
+      "type": "aws_dynamodb_table",
+      "name": "with_ref",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "app-table",
+          "hash_key": "id",
+          "server_side_encryption": [
+            {
+              "enabled": true
+            }
+          ]
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true,
+          "server_side_encryption": [
+            {
+              "kms_key_arn": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "address": "aws_dynamodb_table.no_key",
+      "mode": "managed",
+      "type": "aws_dynamodb_table",
+      "name": "no_key",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "plain-table",
+          "hash_key": "id"
+        },
+        "after_unknown": {
+          "arn": true,
+          "id": true
+        }
+      }
+    }
+  ],
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_kms_key.this",
+          "mode": "managed",
+          "type": "aws_kms_key",
+          "name": "this",
+          "provider_config_key": "aws",
+          "expressions": {
+            "description": {
+              "constant_value": "KMS Key for App"
+            },
+            "enable_key_rotation": {
+              "constant_value": true
+            }
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.with_ref",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "with_ref",
+          "provider_config_key": "aws",
+          "expressions": {
+            "name": {
+              "constant_value": "app-logs"
+            },
+            "kms_key_id": {
+              "references": [
+                "var.kms_key_arn"
+              ]
+            }
+          }
+        },
+        {
+          "address": "aws_cloudwatch_log_group.no_key",
+          "mode": "managed",
+          "type": "aws_cloudwatch_log_group",
+          "name": "no_key",
+          "provider_config_key": "aws",
+          "expressions": {
+            "name": {
+              "constant_value": "plain-logs"
+            }
+          }
+        },
+        {
+          "address": "aws_dynamodb_table.with_ref",
+          "mode": "managed",
+          "type": "aws_dynamodb_table",
+          "name": "with_ref",
+          "provider_config_key": "aws",
+          "expressions": {
+            "name": {
+              "constant_value": "app-table"
+            },
+            "hash_key": {
+              "constant_value": "id"
+            },
+            "server_side_encryption": [
+              {
+                "enabled": {
+                  "constant_value": true
+                },
+                "kms_key_arn": {
+                  "references": [
+                    "var.kms_key_arn"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "address": "aws_dynamodb_table.no_key",
+          "mode": "managed",
+          "type": "aws_dynamodb_table",
+          "name": "no_key",
+          "provider_config_key": "aws",
+          "expressions": {
+            "name": {
+              "constant_value": "plain-table"
+            },
+            "hash_key": {
+              "constant_value": "id"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
