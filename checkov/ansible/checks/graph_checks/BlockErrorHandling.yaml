@@ -3,8 +3,14 @@ metadata:
   name: "Ensure block is handling task errors properly"
   category: "BACKUP_AND_RECOVERY"
 definition:
-  cond_type: attribute
-  resource_types:
-    - block
-  attribute: rescue
-  operator: exists
+  or:
+    - cond_type: attribute
+      resource_types:
+        - block
+      attribute: rescue
+      operator: exists
+    - cond_type: attribute
+      resource_types:
+        - block
+      attribute: enclosing_block_rescue
+      operator: exists

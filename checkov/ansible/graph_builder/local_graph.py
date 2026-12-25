@@ -14,6 +14,9 @@ from checkov.ansible.graph_builder.graph_components.resource_types import Resour
 from checkov.ansible.utils import get_scannable_file_paths, TASK_RESERVED_KEYWORDS, parse_file
 from checkov.common.util.data_structures_utils import pickle_deepcopy
 
+# set on a nested block, when one of its enclosing blocks has a rescue section
+ENCLOSING_BLOCK_RESCUE = "enclosing_block_rescue"
+
 
 class AnsibleLocalGraph(ObjectLocalGraph):
     def __init__(self, definitions: dict[str | Path, dict[str, Any] | list[dict[str, Any]]]) -> None:
@@ -40,7 +43,7 @@ class AnsibleLocalGraph(ObjectLocalGraph):
                 else:
                     self._process_blocks(file_path=file_path, task=code_block)
 
-    def _process_blocks(self, file_path: str, task: Any, prefix: str = "") -> None:
+    def _process_blocks(self, file_path: str, task: Any, prefix: str = "", enclosing_rescue: bool = False) -> None:
         """Checks for possible block usage"""
 
         if not task or not isinstance(task, dict):
@@ -48,10 +51,16 @@ class AnsibleLocalGraph(ObjectLocalGraph):
 
         if ResourceType.BLOCK in task and isinstance(task[ResourceType.BLOCK], list):
             prefix += f"{ResourceType.BLOCK}."  # with each nested level an extra block prefix is added
-            self._create_block_vertices(file_path=file_path, block=task, prefix=prefix)
+            self._create_block_vertices(
+                file_path=file_path, block=task, prefix=prefix, enclosing_rescue=enclosing_rescue
+            )
 
+            # a failure in a nested block is handled by the rescue section of any enclosing block
+            enclosing_rescue = enclosing_rescue or bool(task.get("rescue"))
             for block_task in task[ResourceType.BLOCK]:
-                self._process_blocks(file_path=file_path, task=block_task, prefix=prefix)
+                self._process_blocks(
+                    file_path=file_path, task=block_task, prefix=prefix, enclosing_rescue=enclosing_rescue
+                )
         else:
             self._create_tasks_vertices(file_path=file_path, task=task, prefix=prefix)
 
@@ -114,7 +123,9 @@ class AnsibleLocalGraph(ObjectLocalGraph):
             # no need to further check
             break
 
-    def _create_block_vertices(self, file_path: str, block: dict[str, Any], prefix: str = "") -> None:
+    def _create_block_vertices(
+        self, file_path: str, block: dict[str, Any], prefix: str = "", enclosing_rescue: bool = False
+    ) -> None:
         """Creates block vertices"""
 
         # grab the block name, if it exists
@@ -124,6 +135,8 @@ class AnsibleLocalGraph(ObjectLocalGraph):
         attributes = pickle_deepcopy(config)
         attributes[CustomAttributes.RESOURCE_TYPE] = ResourceType.BLOCK
         del attributes[ResourceType.BLOCK]  # the real block content are tasks, which have their own vertices
+        if enclosing_rescue:
+            attributes[ENCLOSING_BLOCK_RESCUE] = True
 
         self.vertices.append(
             Block(
