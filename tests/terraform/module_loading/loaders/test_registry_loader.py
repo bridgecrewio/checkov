@@ -336,3 +336,28 @@ def test_registry_download_in_allowed_prefixes_is_loaded(registry_getter, downlo
 
     registry_getter.assert_called_once()
     assert content.loaded()
+
+
+@pytest.mark.parametrize(
+    "version_constraint,expected",
+    [
+        ("= 1.2.3-beta.1", "1.2.3-beta.1"),
+        ("1.2.3-beta.1", "1.2.3-beta.1"),
+        ("= v1.0.0", "1.0.0"),
+        ("~> v2.0", "2.0.0"),
+    ],
+    ids=["dotted_pre_release_with_operator", "dotted_pre_release", "v_prefix", "v_prefix_pessimistic"],
+)
+def test_find_best_version_pinned(version_constraint, expected):
+    # given
+    versions_url = "https://registry.terraform.io/v1/modules/terraform-aws-modules/s3-bucket/aws/versions"
+    RegistryLoader.modules_versions_cache = {versions_url: ["3.0.0", "2.0.0", "1.2.3-beta.1", "1.0.0"]}
+    loader = RegistryLoader()
+    module_params = ModuleParams("", "", "terraform-aws-modules/s3-bucket/aws", version_constraint, "", "")
+    module_params.tf_modules_versions_endpoint = versions_url
+
+    # when
+    best_version = loader._find_best_version(module_params)
+
+    # then
+    assert best_version == expected
