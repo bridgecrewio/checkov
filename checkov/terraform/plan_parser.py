@@ -223,6 +223,10 @@ def _prepare_resource_block(
             resource_conf[TF_PLAN_RESOURCE_CHANGE_KEYS] = changes.get(TF_PLAN_RESOURCE_CHANGE_KEYS) or []
             # enrich conf with after_unknown values
             _eval_after_unknown(changes, resource_conf)
+            # A configured reference whose value is unknown until apply is still set.
+            # var.* and local.* references are ignored by _add_references, and Terraform
+            # often keeps the planned attribute as null, so existence checks would fail.
+            _fill_referenced_after_unknown(changes, resource_conf, expressions)
 
         provisioners = conf.get(TF_PLAN_RESOURCE_PROVISIONERS) if conf else None
         if provisioners:
@@ -233,6 +237,63 @@ def _prepare_resource_block(
     return resource_block, block_type, prepared
 
 
+def _is_unset_plan_value(container: dict[str, Any], key: str) -> bool:
+    """True when a plan attribute is absent or explicitly null."""
+    if key not in container:
+        return True
+    current = container[key]
+    return current is None or current == [None]
+
+
+def _fill_referenced_after_unknown(
+    changes: dict[str, Any],
+    resource_conf: dict[str, Any],
+    expressions: dict[str, Any] | None,
+) -> None:
+    """Fill unknown-until-apply attributes that the configuration sets by reference.
+
+    Direct resource references are already copied by _add_references. References
+    through var.* or local.*, which is how modules receive a key ARN, are not.
+    Only attributes marked unknown in after_unknown and still unset are filled,
+    so a known null stays a failure.
+    """
+    after_unknown = changes.get("change", {}).get(TF_PLAN_RESOURCE_AFTER_UNKNOWN)
+    if not isinstance(after_unknown, dict) or not isinstance(expressions, dict):
+        return
+    _fill_referenced_unknown_node(resource_conf, after_unknown, expressions)
+
+
+def _fill_referenced_unknown_node(
+    conf_node: dict[str, Any],
+    unknown_node: dict[str, Any],
+    expressions: dict[str, Any],
+) -> None:
+    for key, expression in expressions.items():
+        unknown = unknown_node.get(key)
+        if isinstance(expression, dict) and expression.get("references") and unknown is True:
+            if _is_unset_plan_value(conf_node, key):
+                conf_node[key] = _clean_simple_type_list([TRUE_AFTER_UNKNOWN])
+            continue
+        if isinstance(expression, list) and isinstance(unknown, list):
+            current = conf_node.get(key)
+            if not isinstance(current, list):
+                continue
+            for index, item_expression in enumerate(expression):
+                if index >= len(unknown) or index >= len(current):
+                    continue
+                item_unknown = unknown[index]
+                item_conf = current[index]
+                if isinstance(item_expression, dict) and isinstance(item_unknown, dict) and isinstance(item_conf, dict):
+                    _fill_referenced_unknown_node(item_conf, item_unknown, item_expression)
+            continue
+        if isinstance(expression, dict) and isinstance(unknown, dict) and "references" not in expression:
+            current = conf_node.get(key)
+            if isinstance(current, list) and current and isinstance(current[0], dict):
+                _fill_referenced_unknown_node(current[0], unknown, expression)
+            elif isinstance(current, dict):
+                _fill_referenced_unknown_node(current, unknown, expression)
+
+
 def _eval_after_unknown(changes: dict[str, Any], resource_conf: dict[str, Any]) -> None:
     after_unknown = changes.get("change", {}).get(TF_PLAN_RESOURCE_AFTER_UNKNOWN)
     if os.getenv('EVAL_TF_PLAN_AFTER_UNKNOWN') and after_unknown and isinstance(after_unknown, dict):
@@ -240,7 +301,7 @@ def _eval_after_unknown(changes: dict[str, Any], resource_conf: dict[str, Any]) 
             # We check if the value of the field is True. That would mean its value is known after the apply
             # We also check whether the field is not already present in the conf since we do not want to
             # override it. Overriding can actually cause losing its value
-            if v is True and k not in resource_conf:
+            if v is True and _is_unset_plan_value(resource_conf, k):
                 # We set the value to 'true_after_unknown' and not its original value
                 # We need to set a constant other than a boolean (True/"true"),
                 # so it will not collide with actual possible values of those attributes
@@ -304,7 +365,7 @@ def _update_after_unknown_in_complex_types(inner_key: str, value: dict[str, Any]
     ```
     ```
     """
-    if inner_key not in value:
+    if _is_unset_plan_value(value, inner_key):
         value[inner_key] = _clean_simple_type_list([TRUE_AFTER_UNKNOWN])
         return
     inner_value = value[inner_key]
