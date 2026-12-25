@@ -18,7 +18,8 @@ performance_configurations = {
         'repo_name': 'terraform-aws-components',
         'threshold': {
             "Darwin": 19.0,
-            "Linux": 15.0,
+            # GitHub-hosted runners vary in speed; observed means range from ~16s to ~24s
+            "Linux": 24.0,
             "Windows": 15.0,
         }
     },
