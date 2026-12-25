@@ -11,7 +11,7 @@ from checkov.terraform.checks.resource.base_resource_check import BaseResourceCh
 class SecretManagerSecretPolicyAnyPrincipal(BaseResourceCheck):
     def __init__(self) -> None:
         name = "Ensure Secrets Manager secret policy is not public by only allowing specific services or principals to access it"
-        id = "CKV_AWS_394"
+        id = "CKV_AWS_400"
         supported_resources = ("aws_secretsmanager_secret_policy",)
         categories = (CheckCategories.IAM,)
         super().__init__(name=name, id=id, categories=categories, supported_resources=supported_resources)
