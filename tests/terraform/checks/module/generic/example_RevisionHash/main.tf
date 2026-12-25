@@ -26,6 +26,10 @@ module "sub_dir_hash" {
   retention_in_days = 120
 }
 
+module "shortened_hash" {
+  source = "git::https://github.com/terraform-aws-modules/terraform-aws-vpc.git?ref=26c38a6"
+}
+
 # fail
 
 module "tf_registry" {
@@ -53,6 +57,14 @@ module "tag" {
     Terraform = "true"
     Environment = "dev"
   }
+}
+
+module "tag_starting_with_hex_characters" {
+  source = "git::https://github.com/terraform-aws-modules/terraform-aws-vpc.git?ref=20240115-release"
+}
+
+module "branch_starting_with_hex_characters" {
+  source = "git::https://github.com/terraform-aws-modules/terraform-aws-vpc.git?ref=feedback"
 }
 
 # unknown
