@@ -37,3 +37,94 @@ Resources:
         - Name: MyVolume
           EFSVolumeConfiguration:
             FilesystemId: FilesystemId
+  Resource2:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      ContainerDefinitions:
+        - Name: "busybox"
+          Image: "busybox"
+          Cpu: 256
+          EntryPoint:
+            - "sh"
+            - "-c"
+          Memory: 512
+          Command:
+            - "/bin/sh -c \"while true; do /bin/date > /var/www/my-vol/date; sleep 1; done\""
+          Essential: true
+      Volumes:
+        - Name: MyEncryptedVolume
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId1
+            TransitEncryption: "ENABLED"
+        - Name: MyUnencryptedVolume
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId2
+            TransitEncryption: "DISABLED"
+  DisabledFollowedByEnabled:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      ContainerDefinitions:
+        - Name: "busybox"
+          Image: "busybox"
+          Cpu: 256
+          EntryPoint:
+            - "sh"
+            - "-c"
+          Memory: 512
+          Command:
+            - "/bin/sh -c \"while true; do /bin/date > /var/www/my-vol/date; sleep 1; done\""
+          Essential: true
+      Volumes:
+        - Name: MyUnencryptedVolume
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId1
+            TransitEncryption: "DISABLED"
+        - Name: MyEncryptedVolume
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId2
+            TransitEncryption: "ENABLED"
+  DisabledFollowedByDisabled:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      ContainerDefinitions:
+        - Name: "busybox"
+          Image: "busybox"
+          Cpu: 256
+          EntryPoint:
+            - "sh"
+            - "-c"
+          Memory: 512
+          Command:
+            - "/bin/sh -c \"while true; do /bin/date > /var/www/my-vol/date; sleep 1; done\""
+          Essential: true
+      Volumes:
+        - Name: MyUnencryptedVolume1
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId1
+            TransitEncryption: "DISABLED"
+        - Name: MyUnencryptedVolume2
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId2
+            TransitEncryption: "DISABLED"
+  EnabledFollowedByMissingTransitEncryption:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      ContainerDefinitions:
+        - Name: "busybox"
+          Image: "busybox"
+          Cpu: 256
+          EntryPoint:
+            - "sh"
+            - "-c"
+          Memory: 512
+          Command:
+            - "/bin/sh -c \"while true; do /bin/date > /var/www/my-vol/date; sleep 1; done\""
+          Essential: true
+      Volumes:
+        - Name: MyEncryptedVolume
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId1
+            TransitEncryption: "ENABLED"
+        - Name: MyDefaultVolume
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId2
