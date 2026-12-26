@@ -16,6 +16,7 @@ class BaseK8sContainerCheck(BaseK8Check):
         "Job",
         "ReplicaSet",
         "ReplicationController",
+        "Rollout",
         "StatefulSet",
     )
     SUPPORTED_ENTITIES = (

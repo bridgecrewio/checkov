@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: rollout-root-containers-passed
+  namespace: prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rollout-passed
+  template:
+    metadata:
+      labels:
+        app: rollout-passed
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: app
+          image: nginx:1.25

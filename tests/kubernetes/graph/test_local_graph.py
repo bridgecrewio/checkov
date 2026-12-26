@@ -199,7 +199,9 @@ class TestKubernetesLocalGraph(TestGraph):
         self.assertEqual(0, len(local_graph.vertices))
         self.assertEqual(0, len(local_graph.edges))
 
-    def test_custom_resource_should_not_extract_pod(self) -> None:
+    def test_rollout_should_extract_pod(self) -> None:
+        # Argo Rollouts embed a pod template like Deployments, so the nested
+        # Pod is extracted for graph checks (see #7604).
         relative_file_path = "resources/custom_resource.yaml"
         definitions = {}
         file = os.path.realpath(os.path.join(TEST_DIRNAME, relative_file_path))
@@ -209,5 +211,5 @@ class TestKubernetesLocalGraph(TestGraph):
         local_graph = KubernetesLocalGraph(definitions)
         local_graph.edge_builders = [NetworkPolicyEdgeBuilder, LabelSelectorEdgeBuilder]
         local_graph.build_graph(render_variables=False, graph_flags=graph_flags)
-        self.assertEqual(1, len(local_graph.vertices))
-        self.assertEqual(0, len(local_graph.edges))
+        self.assertEqual(2, len(local_graph.vertices))
+        self.assertEqual(1, len(local_graph.edges))

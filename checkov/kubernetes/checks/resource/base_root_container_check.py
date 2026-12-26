@@ -18,7 +18,7 @@ class BaseK8sRootContainerCheck(BaseK8Check):
             guideline: Optional[str] = None,
     ) -> None:
         supported_kind = ('Pod', 'Deployment', 'DaemonSet', 'StatefulSet', 'ReplicaSet', 'ReplicationController',
-                          'Job', 'CronJob')
+                          'Job', 'CronJob', 'Rollout')
         categories = (CheckCategories.KUBERNETES,)
         super().__init__(name=name, id=id, categories=categories, supported_entities=supported_kind,
                          guideline=guideline)

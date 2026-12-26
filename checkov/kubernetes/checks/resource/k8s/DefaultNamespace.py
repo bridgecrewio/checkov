@@ -22,6 +22,7 @@ class DefaultNamespace(BaseK8Check):
             "ReplicationController",
             "Job",
             "CronJob",
+            "Rollout",
             "Service",
             "Secret",
             "ServiceAccount",

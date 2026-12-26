@@ -19,8 +19,8 @@ class TestSeccomp(unittest.TestCase):
         passed_resources = [check.resource for check in report.passed_checks]
         failed_resources = [check.resource for check in report.failed_checks]
 
-        self.assertEqual(summary["passed"], 12)
-        self.assertEqual(summary["failed"], 4)
+        self.assertEqual(summary["passed"], 13)
+        self.assertEqual(summary["failed"], 5)
         self.assertEqual(summary["skipped"], 0)
         self.assertEqual(summary["parsing_errors"], 0)
 
@@ -37,12 +37,14 @@ class TestSeccomp(unittest.TestCase):
             "StatefulSet.default.RELEASE-NAME",
             "Pod.default.my-secure-pod",
             "Deployment.aws-dev.fdn-svc",
+            "Rollout.default.rollout-seccomp-passed",
         ]
         expected_failed_resources = [
             "CronJob.default.cronjob-failed",
             "Deployment.infra.app-cert-manager",
             "Pod.default.seccomp-failed",
             "Pod.default.my-insecure-pod",
+            "Rollout.default.rollout-seccomp-failed",
         ]
         self.assertCountEqual(expected_passed_resources, passed_resources)
         self.assertCountEqual(expected_failed_resources, failed_resources)

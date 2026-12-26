@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: rollout-root-containers-failed
+  namespace: prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rollout-failed
+  template:
+    metadata:
+      labels:
+        app: rollout-failed
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.25
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
