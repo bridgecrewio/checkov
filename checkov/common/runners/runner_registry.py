@@ -615,6 +615,7 @@ class RunnerRegistry:
             if 'bc_api_key' in config and config.bc_api_key is not None:
                 is_api_key = True
             csv_sbom_report.persist_report(is_api_key=is_api_key, output_path=config.output_file_path)
+            output_formats.pop("csv", None)
 
         # Save output to file
         file_names = {
