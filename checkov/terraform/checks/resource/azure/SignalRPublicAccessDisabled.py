@@ -1,26 +1,22 @@
 from checkov.common.models.enums import CheckCategories, CheckResult
-from checkov.terraform.checks.resource.base_resource_check import BaseResourceCheck
+from checkov.terraform.checks.resource.base_resource_value_check import BaseResourceValueCheck
 
 
-class SignalRPublicAccessDisabled(BaseResourceCheck):
+class SignalRPublicAccessDisabled(BaseResourceValueCheck):
     def __init__(self) -> None:
         name = "Ensure Azure SignalR Service disables public network access"
         id = "CKV_AZURE_280"
         supported_resources = ("azurerm_signalr_service",)
         categories = (CheckCategories.NETWORKING,)
-        super().__init__(name=name, id=id, categories=categories, supported_resources=supported_resources)
+        # The AzureRM provider enables public network access by default.
+        super().__init__(name=name, id=id, categories=categories, supported_resources=supported_resources,
+                         missing_block_result=CheckResult.FAILED)
 
-    def scan_resource_conf(self, conf: dict) -> CheckResult:
-        # public_network_access_enabled defaults to true in the azurerm provider,
-        # so an omitted argument leaves the service reachable from public networks.
-        public_access = conf.get("public_network_access_enabled")
-        if public_access and isinstance(public_access, list):
-            if public_access[0] is False:
-                return CheckResult.PASSED
-        return CheckResult.FAILED
+    def get_inspected_key(self) -> str:
+        return "public_network_access_enabled"
 
-    def get_evaluated_keys(self) -> list[str]:
-        return ["public_network_access_enabled"]
+    def get_expected_value(self) -> bool:
+        return False
 
 
 check = SignalRPublicAccessDisabled()
