@@ -38,3 +38,32 @@ def test_dynamics(graph_connector):
     assert summary["failed"] == 2
     assert summary["skipped"] == 0
     assert summary["parsing_errors"] == 0
+
+
+@pytest.mark.parametrize(
+    "graph_connector",
+    [
+        NetworkxConnector,
+        RustworkxConnector
+    ]
+)
+def test_env_vars_only_set_root_module_variables(graph_connector, monkeypatch):
+    # given
+    test_files_dir = Path(__file__).parent.parent / "resources/env_vars_child_module"
+    monkeypatch.setenv("TF_VAR_acl", "private")
+
+    # when
+    report = Runner(db_connector=graph_connector()).run(
+        root_folder=str(test_files_dir),
+        runner_filter=RunnerFilter(checks=["CKV_AWS_20"]),
+    )
+
+    # then
+    assert {check.resource for check in report.passed_checks} == {
+        "aws_s3_bucket.bucket",
+        "module.passed.aws_s3_bucket.bucket",
+    }
+    assert {check.resource for check in report.failed_checks} == {
+        "module.unset.aws_s3_bucket.bucket",
+        "module.nested.module.inner.aws_s3_bucket.bucket",
+    }

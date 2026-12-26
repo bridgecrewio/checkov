@@ -37,7 +37,7 @@ from checkov.terraform.graph_builder.foreach.utils import get_terraform_foreach_
 from checkov.terraform.graph_builder.utils import is_local_path
 from checkov.terraform.graph_builder.variable_rendering.renderer import TerraformVariableRenderer, \
     LEFT_BRACKET_WITH_QUOTATION, RIGHT_BRACKET_WITH_QUOTATION, LEFT_BRACKET, RIGHT_BRACKET, DOLLAR_PREFIX, RIGHT_CURLY, LEFT_CURLY
-from checkov.common.util.consts import RESOLVED_MODULE_ENTRY_NAME
+from checkov.common.util.consts import ENV_VAR_PATH_PREFIX, RESOLVED_MODULE_ENTRY_NAME
 
 MODULE_RESERVED_ATTRIBUTES = ("source", "version")
 CROSS_VARIABLE_EDGE_PREFIX = '[cross-variable] '
@@ -384,7 +384,11 @@ class TerraformLocalGraph(LocalGraph[TerraformBlock]):
             target_variable = None
             ldir = vertex.attributes.get('load_dir', None)
             if ldir:
+                # Terraform only assigns TF_VAR_* environment variables to root module variables
+                root_module_only = str(vertex.path).startswith(ENV_VAR_PATH_PREFIX)
                 for index in self.vertices_block_name_map.get(BlockType.VARIABLE, {}).get(vertex.name, []):
+                    if root_module_only and self.vertices[index].source_module_object:
+                        continue
                     if self.get_dirname(self.vertices[index].path) == ldir:
                         target_variable = index
                         break
