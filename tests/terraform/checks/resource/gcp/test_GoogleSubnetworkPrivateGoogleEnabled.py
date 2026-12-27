@@ -20,11 +20,22 @@ class TestGoogleSubnetworkPrivateGoogleEnabled(unittest.TestCase):
         passing_resources = {
             "google_compute_subnetwork.pass",
             "google_compute_subnetwork.pass2",
+            "google_compute_subnetwork.pass3",
+            'google_compute_subnetwork.for_each_pass["PRIVATE"]',
+            'google_compute_subnetwork.for_each_pass["PRIVATE_RFC_1918"]',
         }
 
         failing_resources = {
             "google_compute_subnetwork.fail",
             "google_compute_subnetwork.fail2",
+            "google_compute_subnetwork.fail3",
+            "google_compute_subnetwork.fail4",
+            'google_compute_subnetwork.for_each_fail["PRIVATE"]',
+            'google_compute_subnetwork.for_each_fail["PRIVATE_RFC_1918"]',
+            'google_compute_subnetwork.for_each_lookup["no_key"]',
+            'google_compute_subnetwork.for_each_lookup["null_key"]',
+            'google_compute_subnetwork.for_each_typed["unset"]',
+            "google_compute_subnetwork.unresolved_purpose",
         }
 
         passed_check_resources = {c.resource for c in report.passed_checks}
@@ -34,7 +45,7 @@ class TestGoogleSubnetworkPrivateGoogleEnabled(unittest.TestCase):
         self.assertEqual(summary["failed"], len(failing_resources))
         self.assertEqual(summary["skipped"], 0)
         self.assertEqual(summary["parsing_errors"], 0)
-        self.assertEqual(summary["resource_count"], 8)  # 3 unknown
+        self.assertEqual(summary["resource_count"], 32)  # 16 unknown, 1 network
 
         self.assertEqual(passing_resources, passed_check_resources)
         self.assertEqual(failing_resources, failed_check_resources)

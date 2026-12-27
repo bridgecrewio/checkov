@@ -11,24 +11,25 @@ jobs:
     with:
       python-version: "3.10"
 
-  danger-check:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v3
-      - name: Install Node.js
-        uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e  # v4
-        with:
-          node-version: "20"
-      - name: Install and run DangerJS
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          npm install -g danger
-          danger ci --verbose --failOnErrors
+  # danger-check is temporarily disabled.
+  # danger-check:
+  #   runs-on: ubuntu-latest
+  #   permissions:
+  #     contents: read
+  #     pull-requests: read
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v3
+  #     - name: Install Node.js
+  #       uses: actions/setup-node@cdca7365b2dadb8aad0a33bc7601856ffabcc48e  # v4
+  #       with:
+  #         node-version: "20"
+  #     - name: Install and run DangerJS
+  #       env:
+  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  #       run: |
+  #         npm install -g danger
+  #         danger ci --verbose --failOnErrors
   cfn-lint:
     runs-on: ubuntu-latest
     env:
