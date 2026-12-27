@@ -41,6 +41,9 @@ class KubernetesLocalGraph(LocalGraph[KubernetesBlock]):
                 file_conf = self._extract_nested_resources(file_conf)
 
             for resource in file_conf[:]:
+                if not isinstance(resource, dict):
+                    file_conf.remove(resource)
+                    continue
                 resource_type = resource.get('kind', DEFAULT_NESTED_RESOURCE_TYPE)
                 metadata = resource.get('metadata') or {}
                 # TODO: add support for generateName
@@ -143,6 +146,9 @@ class KubernetesLocalGraph(LocalGraph[KubernetesBlock]):
 
     @staticmethod
     def _extract_nested_resources_recursive(conf: Dict[str, Any], all_resources: List[Dict[str, Any]]) -> None:
+        if not isinstance(conf, dict):
+            # e.g. a List with string items; skip instead of crashing the scan
+            return
         spec = conf.get('spec')
         if not spec or not isinstance(spec, dict):
             all_resources.append(conf)
@@ -158,7 +164,7 @@ class KubernetesLocalGraph(LocalGraph[KubernetesBlock]):
             # means this is a Pod resource nested in a supported template container resource
             template[PARENT_RESOURCE_ID_KEY_NAME] = get_resource_id(conf)
             metadata = conf.get('metadata', {})
-            if not metadata:
+            if not isinstance(metadata, dict) or not metadata:
                 # resource does not contain all required fields and can not be associated with the pod
                 all_resources.append(conf)
                 return

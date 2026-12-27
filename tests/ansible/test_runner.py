@@ -408,3 +408,42 @@ def test_runner_process_utf16_file():
     assert summary["failed"] == 0
     assert summary["skipped"] == 0
     assert summary["parsing_errors"] == 0
+
+
+def test_runner_skips_null_tasks(tmp_path):
+    # a commented-out task leaving a bare "-" parses as None and must not
+    # crash the scan or lose the findings of the valid tasks (issue #7813)
+    tasks_file = tmp_path / "tasks.yml"
+    tasks_file.write_text(
+        "- name: Check the endpoint\n"
+        "  ansible.builtin.uri:\n"
+        "    url: https://example.com\n"
+        "\n"
+        "- #name: Old task, disabled\n"
+        "  #ansible.builtin.shell: echo hi\n"
+    )
+    play_file = tmp_path / "play.yml"
+    play_file.write_text(
+        "- name: Play\n"
+        "  hosts: all\n"
+        "  tasks:\n"
+        "    - name: Check the endpoint\n"
+        "      ansible.builtin.uri:\n"
+        "        url: https://example.com\n"
+        "    -\n"
+        "    - name: Blocked\n"
+        "      block:\n"
+        "        - name: Inner\n"
+        "          ansible.builtin.shell: echo hi\n"
+        "        -\n"
+    )
+
+    report = Runner().run(
+        root_folder="",
+        files=[str(tasks_file), str(play_file)],
+        runner_filter=RunnerFilter(show_progress_bar=False),
+    )
+
+    summary = report.get_summary()
+    assert summary["parsing_errors"] == 0
+    assert summary["passed"] + summary["failed"] > 0
