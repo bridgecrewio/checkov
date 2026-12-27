@@ -307,5 +307,22 @@ def test_for_each_module_resources_have_references() -> None:
     ]
 
 
+def test_deposed_object_does_not_override_current_object_changes() -> None:
+    # A plan can contain a deposed object (e.g. left behind by a failed create_before_destroy replacement)
+    # at the same address as the current object. The deposed object's 'delete' change must not replace
+    # the current object's change actions and change keys.
+    # given
+    plan_path = Path(__file__).parent / "resources/plan_deposed_object/tfplan.json"
+
+    # when
+    tf_definition, _ = parse_tf_plan(str(plan_path), {})
+
+    # then
+    conf = tf_definition["resource"][0]["aws_s3_bucket"]["example"]
+    assert conf["__change_actions__"] == ["update"]
+    assert conf["__change_keys__"] == ["tags", "tags_all"]
+    assert conf["bucket"] == ["example-bucket"]
+
+
 if __name__ == '__main__':
     unittest.main()

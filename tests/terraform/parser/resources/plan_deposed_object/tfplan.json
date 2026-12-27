@@ -1,0 +1,144 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.9.8",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_s3_bucket.example",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "example",
+          "provider_name": "registry.terraform.io/hashicorp/aws",
+          "schema_version": 0,
+          "values": {
+            "bucket": "example-bucket",
+            "force_destroy": false,
+            "id": "example-bucket",
+            "tags": {
+              "env": "prod"
+            },
+            "tags_all": {
+              "env": "prod"
+            }
+          },
+          "sensitive_values": {
+            "tags": {},
+            "tags_all": {}
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket.example",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "example",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "change": {
+        "actions": [
+          "update"
+        ],
+        "before": {
+          "bucket": "example-bucket",
+          "force_destroy": false,
+          "id": "example-bucket",
+          "tags": {
+            "env": "dev"
+          },
+          "tags_all": {
+            "env": "dev"
+          }
+        },
+        "after": {
+          "bucket": "example-bucket",
+          "force_destroy": false,
+          "id": "example-bucket",
+          "tags": {
+            "env": "prod"
+          },
+          "tags_all": {
+            "env": "prod"
+          }
+        },
+        "after_unknown": {},
+        "before_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        },
+        "after_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        }
+      }
+    },
+    {
+      "address": "aws_s3_bucket.example",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "example",
+      "provider_name": "registry.terraform.io/hashicorp/aws",
+      "deposed": "1a2b3c4d",
+      "change": {
+        "actions": [
+          "delete"
+        ],
+        "before": {
+          "bucket": "example-bucket-old",
+          "force_destroy": true,
+          "id": "example-bucket-old",
+          "tags": {
+            "env": "dev"
+          },
+          "tags_all": {
+            "env": "dev"
+          }
+        },
+        "after": null,
+        "after_unknown": {},
+        "before_sensitive": {
+          "tags": {},
+          "tags_all": {}
+        },
+        "after_sensitive": false
+      }
+    }
+  ],
+  "configuration": {
+    "provider_config": {
+      "aws": {
+        "name": "aws",
+        "full_name": "registry.terraform.io/hashicorp/aws",
+        "expressions": {
+          "region": {
+            "constant_value": "us-west-2"
+          }
+        }
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "aws_s3_bucket.example",
+          "mode": "managed",
+          "type": "aws_s3_bucket",
+          "name": "example",
+          "provider_config_key": "aws",
+          "expressions": {
+            "bucket": {
+              "constant_value": "example-bucket"
+            },
+            "tags": {
+              "constant_value": {
+                "env": "prod"
+              }
+            }
+          },
+          "schema_version": 0
+        }
+      ]
+    }
+  }
+}
