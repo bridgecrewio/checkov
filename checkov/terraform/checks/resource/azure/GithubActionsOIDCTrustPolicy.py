@@ -3,6 +3,7 @@ from checkov.common.models.enums import CheckCategories, CheckResult
 from checkov.terraform.checks.resource.base_resource_check import BaseResourceCheck
 from checkov.common.util.type_forcers import force_list
 from checkov.common.util.oidc_utils import gh_abusable_claims, gh_repo_regex
+import re
 
 
 class AzureGithubActionsOIDCTrustPolicy(BaseResourceCheck):
@@ -44,6 +45,12 @@ class AzureGithubActionsOIDCTrustPolicy(BaseResourceCheck):
     def scan_resource_conf(self, conf: Dict[str, List[Any]]) -> CheckResult:
         """Scans the configuration for Azure GitHub Actions OIDC trust policy"""
         try:
+            # Check issuer URI
+            # If it's not GitHub Actions URI, then pass
+            issuer = force_list(conf.get("issuer", [None]))[0]
+            if not issuer or re.match(r"^https://token\.actions\.(?:githubusercontent\.com|[^./]+\.ghe\.com)(?:/|$)", issuer):
+                return CheckResult.PASSED
+
             condition = force_list(conf.get("subject", [None]))[0]
             if not condition:
                 return CheckResult.FAILED

@@ -35,6 +35,15 @@ resource "azuread_application_federated_identity_credential" "pass_special_chars
   subject             = "repo:${var.github_organisation_target}/${github_repository.project.name}:environment:${var.environment}"
 }
 
+# pass5 - Configuration does not reference github
+resource "azuread_application_federated_identity_credential" "pass_not_github" {
+  application_object_id = "example-app-id"
+  display_name         = "microsoft-entra-auth"
+  audiences           = ["api://AzureADTokenExchange"]
+  issuer              = "https://sts.windows.net/10000000-0000-0000-00000001/v2.0"
+  subject             = "system:serviceaccount:default:default"
+}
+
 # fail1 - Missing subject
 resource "azuread_application_federated_identity_credential" "fail1" {
   application_object_id = "example-app-id"
