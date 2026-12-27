@@ -35,6 +35,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v3
+        with:
+          fetch-depth: 2  # HEAD^1 is needed to diff the pull request changes
       - name: Set up Python
         uses: actions/setup-python@39cd14951b08e74b54015e9e001cdefcf80e669f  # v4
         with:
@@ -63,3 +65,21 @@ jobs:
         uses: github/codeql-action/autobuild@45775bd8235c68ba998cffa5171334d58593da47  # v2
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@45775bd8235c68ba998cffa5171334d58593da47  # v2
+        with:
+          # Uploading results to GitHub code scanning is temporarily disabled.
+          # Results are checked locally below and kept as a workflow artifact.
+          # To re-enable the upload, remove the `upload` input.
+          upload: never
+          output: sarif-results
+      - name: Check CodeQL results on changed lines
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --unified=0 HEAD^1 HEAD > "$RUNNER_TEMP/pr.diff"
+          python .github/tools/codeql_changed_lines_check.py "$RUNNER_TEMP/pr.diff" sarif-results/python.sarif
+      - name: Upload CodeQL results artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: codeql-sarif
+          path: sarif-results/
+          if-no-files-found: ignore

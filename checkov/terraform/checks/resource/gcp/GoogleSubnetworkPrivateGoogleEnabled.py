@@ -5,8 +5,21 @@ from typing import Any
 from checkov.common.models.enums import CheckCategories, CheckResult
 from checkov.terraform.checks.resource.base_resource_value_check import BaseResourceValueCheck
 
-# private_ip_google_access is not supported for subnetworks with the following purpose set
-PURPOSE_EXCEPTIONS = ["INTERNAL_HTTPS_LOAD_BALANCER", "REGIONAL_MANAGED_PROXY", "GLOBAL_MANAGED_PROXY"]
+# Only workload subnets host VMs that can use Private Google Access. Proxy-only subnets are
+# reserved for Google-managed proxies; PSC, PRIVATE_NAT, PEER_MIGRATION and CUSTOM_HARDWARE_LINK
+# subnets host no VMs, so the setting would have no effect. PEER_MIGRATION subnets hold only IP
+# addresses and PSC endpoints, and are switched to PRIVATE (and so checked) once the migration
+# completes. Any other value, including one Checkov can't resolve, is checked, since GCP defaults
+# to PRIVATE.
+NON_WORKLOAD_PURPOSES = (
+    "INTERNAL_HTTPS_LOAD_BALANCER",
+    "REGIONAL_MANAGED_PROXY",
+    "GLOBAL_MANAGED_PROXY",
+    "PRIVATE_SERVICE_CONNECT",
+    "PRIVATE_NAT",
+    "PEER_MIGRATION",
+    "CUSTOM_HARDWARE_LINK",
+)
 
 
 class GoogleSubnetworkPrivateGoogleEnabled(BaseResourceValueCheck):
@@ -19,7 +32,8 @@ class GoogleSubnetworkPrivateGoogleEnabled(BaseResourceValueCheck):
 
     def scan_resource_conf(self, conf: dict[str, list[Any]]) -> CheckResult:
         purpose = conf.get("purpose")
-        if purpose and isinstance(purpose, list) and purpose[0] in PURPOSE_EXCEPTIONS:
+
+        if purpose and isinstance(purpose, list) and purpose[0] in NON_WORKLOAD_PURPOSES:
             return CheckResult.UNKNOWN
 
         return super().scan_resource_conf(conf)
