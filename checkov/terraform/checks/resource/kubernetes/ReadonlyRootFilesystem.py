@@ -1,28 +1,20 @@
 from checkov.common.models.enums import CheckCategories, CheckResult
-from checkov.terraform.checks.resource.base_resource_check import BaseResourceCheck
+from checkov.terraform.checks.resource.kubernetes.base_container_check import BaseK8sContainerCheck
 
 
-class ReadonlyRootFilesystem(BaseResourceCheck):
+class ReadonlyRootFilesystem(BaseK8sContainerCheck):
 
     def __init__(self):
         name = "Use read-only filesystem for containers where possible"
         id = "CKV_K8S_22"
-
-        supported_resources = ['kubernetes_pod', "kubernetes_pod_v1",
-                               'kubernetes_deployment', 'kubernetes_deployment_v1']
         categories = [CheckCategories.GENERAL_SECURITY]
-        super().__init__(name=name, id=id, categories=categories, supported_resources=supported_resources)
+        super().__init__(name=name, id=id, categories=categories)
 
-    def scan_resource_conf(self, conf) -> CheckResult:
+    def scan_container_conf(self, conf) -> CheckResult:
         spec = conf.get('spec', [None])[0]
         evaluated_keys_path = "spec"
         if not spec:
             return CheckResult.UNKNOWN
-        if spec.get("template") and isinstance(spec.get("template"), list):
-            template = spec.get("template")[0]
-            if template.get("spec") and isinstance(template.get("spec"), list):
-                spec = template.get("spec")[0]
-                evaluated_keys_path = f'{evaluated_keys_path}/[0]/template/[0]/spec'
 
         if isinstance(spec, dict) and spec.get("container"):
             containers = spec.get("container")
