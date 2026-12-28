@@ -7,6 +7,7 @@ END_LINE = '__endline__'
 FILE = '__file__'
 LINE_FIELD_NAMES = {START_LINE, END_LINE, FILE}
 TRUE_AFTER_UNKNOWN = 'true_after_unknown'
+ENV_VAR_PATH_PREFIX = 'env:'
 
 DEV_API_GET_HEADERS = {
     'Accept': 'application/json'

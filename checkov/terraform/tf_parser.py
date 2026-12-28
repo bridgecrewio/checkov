@@ -7,7 +7,7 @@ from typing import Optional, Dict, Mapping, Set, Tuple, Callable, Any, List, cas
 
 from checkov.common.parallelizer.parallel_runner import parallel_runner
 from checkov.common.runners.base_runner import filter_ignored_paths, IGNORE_HIDDEN_DIRECTORY_ENV
-from checkov.common.util.consts import DEFAULT_EXTERNAL_MODULES_DIR, RESOLVED_MODULE_ENTRY_NAME
+from checkov.common.util.consts import DEFAULT_EXTERNAL_MODULES_DIR, ENV_VAR_PATH_PREFIX, RESOLVED_MODULE_ENTRY_NAME
 from checkov.common.util.data_structures_utils import pickle_deepcopy
 from checkov.common.util.deep_merge import pickle_deep_merge
 from checkov.common.util.type_forcers import force_list
@@ -584,7 +584,7 @@ class TFParser:
         # 1. Environment vars
         for key, value in self.env_vars.items():
             if key.startswith('TF_VAR_'):
-                external_vars[key[7:]] = (value, f'env:{key}')
+                external_vars[key[7:]] = (value, f'{ENV_VAR_PATH_PREFIX}{key}')
 
         # 2. terraform.tfvars
         if hcl_tfvars:  # terraform.tfvars
