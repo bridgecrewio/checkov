@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from collections import defaultdict
 from functools import partial
 from pathlib import Path
@@ -43,6 +44,8 @@ MODULE_RESERVED_ATTRIBUTES = ("source", "version")
 CROSS_VARIABLE_EDGE_PREFIX = '[cross-variable] '
 S3_BUCKET_RESOURCE_NAME = "aws_s3_bucket"
 S3_BUCKET_REFERENCE_ATTRIBUTE = "bucket"
+
+_MODULE_ADDRESS_PREFIX_RE = re.compile(r'^(?:module\.[^.\[]+(?:\[[^\]]*\])?\.)+')
 
 
 class Undetermined(TypedDict):
@@ -582,6 +585,21 @@ class TerraformLocalGraph(LocalGraph[TerraformBlock]):
             if self.get_dirname(vertex.path) == self.get_dirname(block_path):
                 relative_vertices.append(vertex_index)
 
+        if len(relative_vertices) > 1 and origin_vertex_index is not None:
+            origin_address = self.vertices[origin_vertex_index].attributes.get(
+                CustomAttributes.TF_RESOURCE_ADDRESS, ''
+            )
+            origin_prefix = self._get_module_address_prefix(origin_address)
+            if origin_prefix:
+                filtered = [
+                    vi for vi in relative_vertices
+                    if self._get_module_address_prefix(
+                        self.vertices[vi].attributes.get(CustomAttributes.TF_RESOURCE_ADDRESS, '')
+                    ) == origin_prefix
+                ]
+                if filtered:
+                    relative_vertices = filtered
+
         if len(relative_vertices) == 1:
             relative_vertex = relative_vertices[0]
         else:
@@ -619,7 +637,10 @@ class TerraformLocalGraph(LocalGraph[TerraformBlock]):
             else:
                 vertex_realpath = os.path.realpath(vertex.path)
                 self._vertex_path_to_realpath_cache[vertex.path] = vertex_realpath
-            common_prefix = os.path.commonpath([vertex_realpath, origin_real_path])
+            if vertex_realpath == origin_real_path:
+                common_prefix = origin_real_path
+            else:
+                common_prefix = os.path.commonpath([vertex_realpath, origin_real_path])
 
             # checks if module name is same for dest and origin vertex.
             if origin_vertex_index is not None:
@@ -660,6 +681,11 @@ class TerraformLocalGraph(LocalGraph[TerraformBlock]):
                 common_prefix = f"{common_prefix} {'.'.join(common_parts)}"
 
         return common_prefix.strip()
+
+    @staticmethod
+    def _get_module_address_prefix(address: str) -> str:
+        match = _MODULE_ADDRESS_PREFIX_RE.match(address)
+        return match.group(0) if match else ''
 
     def _find_best_match_based_on_foreach_key(
             self,
