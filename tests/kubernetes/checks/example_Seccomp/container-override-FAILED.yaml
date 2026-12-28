@@ -1,0 +1,87 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: override-failed
+spec:
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: c
+      image: nginx:1.2
+      securityContext:
+        seccompProfile:
+          type: Unconfined
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-override-failed
+spec:
+  template:
+    spec:
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: c
+          image: nginx:1.2
+          securityContext:
+            seccompProfile:
+              type: Unconfined
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: cronjob-override-failed
+spec:
+  schedule: "0 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          securityContext:
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: c
+              image: nginx:1.2
+              securityContext:
+                seccompProfile:
+                  type: Unconfined
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-container-inherits-failed
+spec:
+  securityContext:
+    seccompProfile:
+      type: Unconfined
+  initContainers:
+    - name: init
+      image: busybox:1.36
+  containers:
+    - name: c
+      image: nginx:1.2
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-container-override-failed
+spec:
+  securityContext:
+    seccompProfile:
+      type: RuntimeDefault
+  initContainers:
+    - name: init
+      image: busybox:1.36
+      securityContext:
+        seccompProfile:
+          type: Unconfined
+  containers:
+    - name: c
+      image: nginx:1.2
