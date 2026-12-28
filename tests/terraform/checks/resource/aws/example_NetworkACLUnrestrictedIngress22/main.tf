@@ -405,3 +405,119 @@ resource "aws_network_acl_rule" "unknown2" {
   from_port      = 80
   to_port        = 80
 }
+
+resource "aws_network_acl" "fail_deny_ipv4_allow_ipv6" {
+  vpc_id = "vpc-1"
+  ingress {
+    rule_no    = 100
+    action     = "deny"
+    protocol   = "tcp"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 22
+    to_port    = 22
+  }
+  ingress {
+    rule_no    = 200
+    action     = "allow"
+    protocol   = "tcp"
+    ipv6_cidr_block = "::/0"
+    from_port  = 22
+    to_port    = 22
+  }
+}
+
+resource "aws_network_acl" "fail_deny_ipv6_allow_ipv4" {
+  vpc_id = "vpc-1"
+  ingress {
+    rule_no    = 100
+    action     = "deny"
+    protocol   = "tcp"
+    ipv6_cidr_block = "::/0"
+    from_port  = 22
+    to_port    = 22
+  }
+  ingress {
+    rule_no    = 200
+    action     = "allow"
+    protocol   = "tcp"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 22
+    to_port    = 22
+  }
+}
+
+resource "aws_network_acl" "pass_deny_ipv4_allow_ipv4" {
+  vpc_id = "vpc-1"
+  ingress {
+    rule_no    = 100
+    action     = "deny"
+    protocol   = "tcp"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 22
+    to_port    = 22
+  }
+  ingress {
+    rule_no    = 200
+    action     = "allow"
+    protocol   = "tcp"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 22
+    to_port    = 22
+  }
+}
+
+resource "aws_network_acl" "pass_deny_ipv6_allow_ipv6" {
+  vpc_id = "vpc-1"
+  ingress {
+    rule_no    = 100
+    action     = "deny"
+    protocol   = "tcp"
+    ipv6_cidr_block = "::/0"
+    from_port  = 22
+    to_port    = 22
+  }
+  ingress {
+    rule_no    = 200
+    action     = "allow"
+    protocol   = "tcp"
+    ipv6_cidr_block = "::/0"
+    from_port  = 22
+    to_port    = 22
+  }
+}
+
+resource "aws_network_acl" "pass_deny_both_allow_both" {
+  vpc_id = "vpc-1"
+  ingress {
+    rule_no    = 100
+    action     = "deny"
+    protocol   = "tcp"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 22
+    to_port    = 22
+  }
+  ingress {
+    rule_no    = 110
+    action     = "deny"
+    protocol   = "tcp"
+    ipv6_cidr_block = "::/0"
+    from_port  = 22
+    to_port    = 22
+  }
+  ingress {
+    rule_no    = 200
+    action     = "allow"
+    protocol   = "tcp"
+    cidr_block = "0.0.0.0/0"
+    from_port  = 22
+    to_port    = 22
+  }
+  ingress {
+    rule_no    = 210
+    action     = "allow"
+    protocol   = "tcp"
+    ipv6_cidr_block = "::/0"
+    from_port  = 22
+    to_port    = 22
+  }
+}

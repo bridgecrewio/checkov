@@ -39,6 +39,8 @@ class AbsNACLUnrestrictedIngress(BaseResourceCheck):
                 elif isinstance(ingress[0], dict) and ingress[0].get('rule_no'):
                     ingress.sort(key=lambda x: x.get('rule_no'))
 
+            # IPv4 and IPv6 are matched separately, so a deny only shadows later allows of its own family
+            denied = set()
             for rule in ingress:
                 rule_lst = rule
                 if not isinstance(rule_lst, list):
@@ -46,10 +48,10 @@ class AbsNACLUnrestrictedIngress(BaseResourceCheck):
                 for sub_rule in rule_lst:
                     if not isinstance(sub_rule, dict):
                         return CheckResult.UNKNOWN
-                    if not self.check_rule(sub_rule):
+                    if not self.check_rule(sub_rule, denied):
                         return CheckResult.FAILED
                     if self.check_deny_rule(sub_rule):
-                        return CheckResult.PASSED
+                        denied.add('cidr_block' if sub_rule.get('cidr_block') == ["0.0.0.0/0"] else 'ipv6_cidr_block')
             return CheckResult.PASSED
         # maybe it's a network_acl_rule
         if conf.get("network_acl_id"):
@@ -60,7 +62,7 @@ class AbsNACLUnrestrictedIngress(BaseResourceCheck):
 
         return CheckResult.UNKNOWN
 
-    def check_rule(self, rule):
+    def check_rule(self, rule, denied=()):
         try:
             from_port = int(rule.get('from_port', [None])[0])
             to_port = int(rule.get('to_port', [None])[0])
@@ -68,7 +70,7 @@ class AbsNACLUnrestrictedIngress(BaseResourceCheck):
             from_port = None
             to_port = None
 
-        if rule.get('cidr_block'):
+        if rule.get('cidr_block') and 'cidr_block' not in denied:
             if rule.get('cidr_block') == ["0.0.0.0/0"]:
                 if rule.get('action') == ["allow"] or rule.get('rule_action') == ["allow"]:
                     protocol = rule.get('protocol')
@@ -76,7 +78,7 @@ class AbsNACLUnrestrictedIngress(BaseResourceCheck):
                         return False
                     if from_port and to_port and from_port <= self.port <= to_port:
                         return False
-        if rule.get('ipv6_cidr_block'):
+        if rule.get('ipv6_cidr_block') and 'ipv6_cidr_block' not in denied:
             if rule.get('ipv6_cidr_block') == ["::/0"]:
                 if rule.get('action') == ["allow"] or rule.get('rule_action') == ["allow"]:
                     protocol = rule.get('protocol')
