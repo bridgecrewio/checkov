@@ -16,14 +16,18 @@ class DeprecatedLambdaRuntime(BaseResourceNegativeValueCheck):
         return "runtime"
 
     def get_forbidden_values(self) -> List[Any]:
-        # Source: https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html
+        # Source: https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html
         return ["dotnetcore3.1", "nodejs12.x", "python3.6", "python2.7", "dotnet5.0", "dotnetcore2.1", "ruby2.5",
                 "nodejs10.x", "nodejs8.10", "nodejs4.3", "nodejs6.10", "dotnetcore1.0", "dotnetcore2.0",
                 "nodejs4.3-edge", "nodejs", "java8", "python3.7", "go1.x", "provided", "ruby2.7", "nodejs14.x",
-                "nodejs16.x", "python3.9", "dotnet7", "dotnet6"
-                # , "nodejs18.x" # Uncomment on Sept 1, 2025
-                # , "provided.al2" # Uncomment on Jun 30, 2026
-                # , "python3.9" # Uncomment on Nov 3, 2025
+                "nodejs16.x", "python3.8", "python3.9", "dotnet7", "dotnet6", "nodejs18.x", "provided.al2",
+                "ruby3.2", "nodejs20.x", "python3.10", "dotnet8", "dotnet9"
+                # , "ruby3.3"  # Uncomment on Mar 31, 2027
+                # , "nodejs22.x"  # Uncomment on May 30, 2027
+                # , "python3.11"  # Uncomment on Jun 30, 2027
+                # , "java17"  # Uncomment on Jun 30, 2027
+                # , "java11"  # Uncomment on Jun 30, 2027
+                # , "java8.al2"  # Uncomment on Jun 30, 2027
                 ]
 
 
