@@ -845,5 +845,35 @@ def test_merge_runners():
     assert isinstance(merged_runners[1][0], CdkRunner) or isinstance(merged_runners[1][0], TFRunner)
 
 
+def test_print_reports_csv_and_json_with_output_file_path_dir(tmp_path, monkeypatch):
+    import argparse
+    from checkov.common.output.report import Report
+
+    monkeypatch.chdir(tmp_path)
+    out_dir = tmp_path / "reports"
+    out_dir.mkdir()
+
+    config = argparse.Namespace(
+        output=["json", "csv"],
+        output_file_path=str(out_dir),
+        quiet=True,
+        compact=False,
+        output_bc_ids=False,
+        summary_position="top",
+        soft_fail=False,
+        soft_fail_on=None,
+        hard_fail_on=None,
+        use_enforcement_rules=False,
+        skip_resources_without_violations=False,
+        repo_id=None,
+        bc_api_key=None,
+    )
+    report = Report("terraform")
+    RunnerRegistry("", RunnerFilter()).print_reports([report], config)
+
+    assert (out_dir / "results_json.json").exists()
+    assert not (tmp_path / "console").exists()
+
+
 if __name__ == "__main__":
     unittest.main()
