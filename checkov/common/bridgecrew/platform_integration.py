@@ -5,6 +5,7 @@ import json
 import logging
 import os.path
 import re
+import ssl
 import sys
 import uuid
 from collections import namedtuple
@@ -312,16 +313,29 @@ class BcPlatformIntegration:
         token: str = json.loads(request.data.decode("utf8"))['token']
         return token
 
+    @staticmethod
+    def _fallback_ca_bundle() -> str | None:
+        paths = ssl.get_default_verify_paths()
+        cafile_exists = bool(paths.cafile and os.path.exists(paths.cafile))
+        capath_exists = bool(paths.capath and os.path.exists(paths.capath))
+        if cafile_exists or capath_exists:
+            return None
+        import certifi
+
+        return certifi.where()
+
     def setup_http_manager(self, ca_certificate: str | None = None, no_cert_verify: bool = False) -> None:
         """
         bridgecrew uses both the urllib3 and requests libraries, while checkov uses the requests library.
         :param ca_certificate: an optional CA bundle to be used by both libraries.
         :param no_cert_verify: whether to skip SSL cert verification
         """
-        self.ca_certificate = ca_certificate
         self.no_cert_verify = no_cert_verify
 
         ca_certificate = ca_certificate or os.getenv('BC_CA_BUNDLE')
+        if not ca_certificate and not no_cert_verify:
+            ca_certificate = self._fallback_ca_bundle()
+        self.ca_certificate = ca_certificate
         cert_reqs: str | None
 
         if self.http:
