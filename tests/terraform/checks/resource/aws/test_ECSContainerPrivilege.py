@@ -1,6 +1,7 @@
 import unittest
 from pathlib import Path
 
+from checkov.common.models.enums import CheckResult
 from checkov.runner_filter import RunnerFilter
 from checkov.terraform.checks.resource.aws.ECSContainerPrivilege import check
 from checkov.terraform.runner import Runner
@@ -18,7 +19,8 @@ class TestECSContainerPrivilege(unittest.TestCase):
         summary = report.get_summary()
 
         passing_resources = {
-            "aws_ecs_task_definition.pass"
+            "aws_ecs_task_definition.pass",
+            "aws_ecs_task_definition.pass_unknown_key",
         }
         failing_resources = {
             "aws_ecs_task_definition.fail"
@@ -34,6 +36,21 @@ class TestECSContainerPrivilege(unittest.TestCase):
 
         self.assertEqual(passing_resources, passed_check_resources)
         self.assertEqual(failing_resources, failed_check_resources)
+
+    def test_plan_privileged_container_fails(self):
+        result = check.scan_resource_conf(
+            {"container_definitions": [{"name": "second", "privileged": True}]}
+        )
+
+        self.assertEqual(CheckResult.FAILED, result)
+        self.assertEqual(["container_definitions/[0]/privileged"], check.evaluated_keys)
+
+    def test_plan_unprivileged_container_passes(self):
+        result = check.scan_resource_conf(
+            {"container_definitions": [{"name": "second", "privileged": False}]}
+        )
+
+        self.assertEqual(CheckResult.PASSED, result)
 
 
 if __name__ == "__main__":

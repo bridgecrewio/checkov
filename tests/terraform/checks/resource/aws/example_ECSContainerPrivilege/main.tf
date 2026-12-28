@@ -40,6 +40,22 @@ resource "aws_ecs_task_definition" "pass" {
   }
 }
 
+resource "aws_ecs_task_definition" "pass_unknown_key" {
+  family = "service"
+  container_definitions = jsonencode([
+    {
+      name      = "second"
+      image     = "service-second"
+      cpu       = 10
+      memory    = 256
+      essential = true
+      # "privilege" is not an ECS ContainerDefinition field; setting it must not
+      # fail the check the way a real privileged container does.
+      privilege = true
+    }
+  ])
+}
+
 resource "aws_ecs_task_definition" "fail" {
   family = "service"
   container_definitions = jsonencode([
@@ -62,7 +78,7 @@ resource "aws_ecs_task_definition" "fail" {
       cpu       = 10
       memory    = 256
       essential = true
-      privilege = true
+      privileged = true
       portMappings = [
         {
           containerPort = 443
