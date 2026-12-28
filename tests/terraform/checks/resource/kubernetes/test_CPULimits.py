@@ -43,11 +43,41 @@ class TestCPULimits(unittest.TestCase):
             "kubernetes_deployment_v1.fail4",
         }
 
+        passing_resources.update({
+            "kubernetes_daemonset.pass_workload",
+            "kubernetes_daemon_set_v1.pass_workload",
+            "kubernetes_stateful_set.pass_workload",
+            "kubernetes_stateful_set_v1.pass_workload",
+            "kubernetes_replication_controller.pass_workload",
+            "kubernetes_replication_controller_v1.pass_workload",
+            "kubernetes_job.pass_workload",
+            "kubernetes_job_v1.pass_workload",
+            "kubernetes_cron_job.pass_workload",
+            "kubernetes_cron_job_v1.pass_workload",
+        })
+
+        failing_resources.update({
+            "kubernetes_daemonset.fail_workload",
+            "kubernetes_daemon_set_v1.fail_workload",
+            "kubernetes_stateful_set.fail_workload",
+            "kubernetes_stateful_set_v1.fail_workload",
+            "kubernetes_replication_controller.fail_workload",
+            "kubernetes_replication_controller_v1.fail_workload",
+            "kubernetes_job.fail_workload",
+            "kubernetes_job_v1.fail_workload",
+            "kubernetes_cron_job.fail_workload",
+            "kubernetes_cron_job_v1.fail_workload",
+            "kubernetes_pod.fail_second_container",
+            "kubernetes_deployment.fail_second_container",
+            "kubernetes_pod_v1.fail_init_container",
+            "kubernetes_job_v1.fail_init_container",
+        })
+
         passed_check_resources = {c.resource for c in report.passed_checks}
         failed_check_resources = {c.resource for c in report.failed_checks}
 
-        self.assertEqual(summary["passed"], 2 * 2)
-        self.assertEqual(summary["failed"], 8 * 2)
+        self.assertEqual(summary["passed"], len(passing_resources))
+        self.assertEqual(summary["failed"], len(failing_resources))
         self.assertEqual(summary["skipped"], 0)
         self.assertEqual(summary["parsing_errors"], 0)
 
