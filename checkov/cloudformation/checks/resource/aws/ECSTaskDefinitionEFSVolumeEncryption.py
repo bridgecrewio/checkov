@@ -25,9 +25,7 @@ class ECSTaskDefinitionEFSVolumeEncryption(BaseResourceCheck):
                     efs_config = volume.get("EFSVolumeConfiguration")
                     if efs_config and isinstance(efs_config, dict):
                         self.evaluated_keys = [f"Properties/Volumes/[{idx}]/EFSVolumeConfiguration"]
-                        if efs_config.get("TransitEncryption") == "ENABLED":
-                            return CheckResult.PASSED
-                        else:
+                        if efs_config.get("TransitEncryption") != "ENABLED":
                             return CheckResult.FAILED
 
         return CheckResult.PASSED
