@@ -111,6 +111,9 @@ class KubernetesLocalGraph(LocalGraph[KubernetesBlock]):
         name = resource.get('metadata', {}).get('name')
         spec = resource.get('spec')
         match_labels: Dict[str, Any] | None = None
+        # Cilium selects pods with endpointSelector, handled by NetworkPolicyEdgeBuilder
+        if resource.get('kind') == "CiliumNetworkPolicy":
+            spec = None
         if isinstance(spec, list):
             for spec_item in spec:
                 if spec_item.get('selector'):
