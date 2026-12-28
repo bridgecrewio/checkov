@@ -226,5 +226,24 @@ def test_enrichment_of_plan_report_with_external_modules(mocker: MockerFixture):
     assert call_args.kwargs["external_modules_download_path"] == "example/path"
 
 
+def test_enrichment_passes_excluded_paths_to_parser(mocker: MockerFixture):
+    runner_filter = RunnerFilter(
+        checks=["CKV_AWS_20"],
+        framework=["terraform_plan"],
+        excluded_paths=["some_dir"],
+    )
+    runner_registry = RunnerRegistry(banner, runner_filter, tf_plan_runner())
+
+    repo_root = Path(__file__).parent / "plan_with_hcl_for_enrichment"
+    valid_plan_path = repo_root / "tfplan.json"
+
+    parse_directory_spy = mocker.spy(TFParser, "parse_directory")
+
+    runner_registry.run(repo_root_for_plan_enrichment=[repo_root], files=[str(valid_plan_path)])
+
+    parse_directory_spy.assert_called()
+    assert parse_directory_spy.call_args.kwargs["excluded_paths"] == ["some_dir"]
+
+
 if __name__ == "__main__":
     unittest.main()

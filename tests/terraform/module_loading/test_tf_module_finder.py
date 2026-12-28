@@ -105,3 +105,19 @@ def test_tf_managed_submodules():
     assert modules[1].address == 'somewhere/b:1'
     assert modules[1].module_name == 'a.b'
     assert modules[1].module_link == '.terraform/modules/a.b'
+
+
+def test_find_modules_skips_ignored_and_excluded_directories(tmp_path):
+    def write_module(directory: Path, source: str) -> None:
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / "main.tf").write_text(f'module "example" {{\n  source = "{source}"\n}}\n')
+
+    write_module(tmp_path / "live", "live/source")
+    write_module(tmp_path / ".terragrunt-cache" / "abc" / "def", "terragrunt/source")
+    write_module(tmp_path / "nested" / ".terraform" / "modules" / "cached", "nested/terraform/source")
+    write_module(tmp_path / "node_modules" / "pkg", "node_modules/source")
+    write_module(tmp_path / "skipped", "skipped/source")
+
+    modules = find_modules(str(tmp_path), excluded_paths=["skipped"])
+
+    assert [module.module_link for module in modules] == ["live/source"]

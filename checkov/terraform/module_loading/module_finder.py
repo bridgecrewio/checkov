@@ -3,10 +3,10 @@ from __future__ import annotations
 import json
 import logging
 import os
-import re
 from pathlib import Path
 from typing import List, Callable, TYPE_CHECKING, Any, Optional, Dict
 
+from checkov.common.runners.base_runner import filter_ignored_paths
 from checkov.common.util.env_vars_config import env_vars_config
 from checkov.common.parallelizer.parallel_runner import parallel_runner
 from checkov.terraform.module_loading.registry import module_loader_registry
@@ -60,17 +60,13 @@ def find_modules(path: str, loaded_files_cache: Optional[Dict[str, Any]] = None,
     if parsing_errors is None:
         parsing_errors = {}
 
-    excluded_paths_regex = re.compile('|'.join(f"({excluded_paths})")) if excluded_paths else None
-    for root, _, full_file_names in os.walk(path):
+    for root, dir_names, full_file_names in os.walk(path):
+        filter_ignored_paths(root, dir_names, excluded_paths)
+        filter_ignored_paths(root, full_file_names, excluded_paths)
         for file_name in full_file_names:
             if not file_name.endswith(".tf"):
                 continue
-            if root.startswith(os.path.join(path, ".terraform", "modules")):
-                # don't scan the modules folder used by Terraform
-                continue
             file_path = os.path.join(root, file_name)
-            if excluded_paths_regex and excluded_paths_regex.search(file_path):
-                continue
 
             data = load_or_die_quietly(file_path, parsing_errors)
             if not data:
