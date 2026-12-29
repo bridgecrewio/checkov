@@ -18,7 +18,7 @@ resource "aws_security_group" "a" {
 """
 
 
-@pytest.mark.parametrize("ports,failed", [("[22]", 1), ("[443, 22]", 1), ("[443]", 0)])
+@pytest.mark.parametrize("ports,failed", [("[22]", 1), ("[443, 22]", 1), ("[443]", 0), ("toset([22])", 1), ("toset([443])", 0)])
 def test_dynamic_block_plain_list(tmp_path, ports, failed):
     (tmp_path / "main.tf").write_text(TEMPLATE.replace("PORTS", ports))
 
