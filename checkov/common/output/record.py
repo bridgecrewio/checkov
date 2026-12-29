@@ -102,7 +102,8 @@ class Record:
     def _determine_repo_file_path(file_path: Union[str, "os.PathLike[str]"]) -> str:
         # matches file paths given in the BC platform and should always be a unix path
         repo_file_path = Path(file_path)
-        if CURRENT_LOCAL_DRIVE == repo_file_path.drive:
+        # a path without drive and root (e.g. s3\main.tf) is relative to the CWD, so it is on the CWD's drive
+        if not repo_file_path.anchor or CURRENT_LOCAL_DRIVE == repo_file_path.drive:
             return convert_to_unix_path(f"/{os.path.relpath(repo_file_path)}").replace("/..", "")
 
         return f"/{'/'.join(repo_file_path.parts[1:])}"
