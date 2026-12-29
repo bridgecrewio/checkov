@@ -61,6 +61,46 @@ resource "aws_db_instance" "fail4" {
   parameter_group_name = aws_db_parameter_group.fail2.id
 }
 
+// parameter group sets neither logging parameter
+resource "aws_db_parameter_group" "fail" {
+  name   = "no-logging"
+  family = "postgres15"
+
+  parameter {
+    name  = "max_connections"
+    value = "100"
+  }
+}
+
+// parameter group sets only log_statement
+resource "aws_db_parameter_group" "fail2" {
+  name   = "only-log-statement"
+  family = "postgres15"
+
+  parameter {
+    name  = "log_statement"
+    value = "ddl"
+  }
+}
+
+// parameter group sets only log_min_duration_statement
+resource "aws_db_instance" "fail5" {
+  engine               = "postgres"
+  instance_class       = "db.t3.micro"
+  name                 = "mydb"
+  parameter_group_name = aws_db_parameter_group.fail3.id
+}
+
+resource "aws_db_parameter_group" "fail3" {
+  name   = "only-log-min-duration"
+  family = "postgres15"
+
+  parameter {
+    name  = "log_min_duration_statement"
+    value = 1000
+  }
+}
+
 
 //not postgres
 resource "aws_db_instance" "ignore" {
