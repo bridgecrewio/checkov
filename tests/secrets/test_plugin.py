@@ -75,6 +75,15 @@ class TestCombinatorPlugin(unittest.TestCase):
         result = self.plugin.analyze_line("main.go", 'fmt.Sprintf("https://%s:%s@", token, token)', 1)
         self.assertEqual(0, len(result))
 
+    def test_high_entropy_secret_in_go_and_cs_files(self):
+        secret = (
+            "Zo5Zhexnf9TUggdn+zBKGEkmUUvuKzVN+/fKPaMBA4zVyef4irH5H5YfwoC4IqAX0DNoMD12yIF67nIdIMg13atW4WM33eNMfXlE"
+        )
+        for filename in ("main.go", "Program.cs"):
+            result = self.plugin.analyze_line(filename, f'value = "{secret}"', 1)
+            self.assertEqual(1, len(result), filename)
+            self.assertEqual("Base64 High Entropy String", next(iter(result)).type)
+
     def test_secret_value_in_keyword(self):
         result = self.plugin.analyze_line("mock.tf", 'export AWS_SECRET_ACCESS_KEY=h4t2TJheVRR8em5VdNCjrSJdQ+p7OHl33SxrZoUi', 1)
         self.assertEqual(1, len(result))
