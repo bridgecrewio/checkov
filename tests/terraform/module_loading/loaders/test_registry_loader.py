@@ -5,6 +5,7 @@ import pytest
 from unittest import mock
 
 from checkov.terraform.module_loading.loaders.registry_loader import RegistryLoader
+from checkov.terraform.module_loading.loaders.versions_parser import order_versions_in_descending_order
 from checkov.terraform.module_loading.module_params import ModuleParams
 
 
@@ -125,6 +126,55 @@ def test_load_module():
 def test_get_archive_extension(download_url, expected_result):
     archive_extension = RegistryLoader._get_archive_extension(download_url)
     assert archive_extension == expected_result
+
+@pytest.mark.parametrize(
+    "constraint,versions,expected",
+    [
+        (">= 1.0.0", ["2.0.0-alpha1", "1.5.0", "1.0.0"], "1.5.0"),
+        (">= 0.24.0, < 0.25.0", ["0.25.0-rc.1", "0.24.1", "0.24.0"], "0.24.1"),
+        ("> 1.0.0", ["1.1.0-beta2", "1.0.1", "1.0.0"], "1.0.1"),
+        ("< 2.0.0", ["2.0.0-rc1", "1.9.0"], "1.9.0"),
+        ("<= 1.4.0", ["1.5.0-alpha1", "1.4.0", "1.3.0"], "1.4.0"),
+        ("~> 1.2.0", ["1.3.0-rc1", "1.2.5", "1.2.0"], "1.2.5"),
+        ("!= 1.5.0", ["2.0.0-alpha1", "1.5.0", "1.0.0"], "1.0.0"),
+        ("=1.2.0-rc1", ["1.2.0", "1.2.0-rc1", "1.1.0"], "1.2.0-rc1"),
+        ("1.2.0-alpha1", ["1.3.0", "1.2.0-alpha1", "1.2.0"], "1.2.0-alpha1"),
+        (">= 1.0.0", ["2.0.0-alpha1", "1.0.0-beta2"], "latest"),
+        ("latest", ["2.0.0-alpha1", "1.5.0", "1.0.0"], "2.0.0-alpha1"),
+    ],
+    ids=[
+        "gte_skips_higher_prerelease",
+        "bounded_range_skips_next_rc",
+        "gt_skips_prerelease",
+        "lt_skips_prerelease_below_upper_bound",
+        "lte_skips_prerelease",
+        "pessimistic_skips_prerelease",
+        "not_equal_skips_prerelease",
+        "exact_prerelease_pin",
+        "bare_prerelease_pin",
+        "only_prereleases_fall_back_to_latest",
+        "latest_keeps_newest_cached_version",
+    ],
+)
+def test_find_best_version_prerelease_matches_only_exact_constraint(
+    constraint: str, versions: list[str], expected: str
+) -> None:
+    # given: cache order matches RegistryLoader._cache_available_versions
+    loader = RegistryLoader()
+    endpoint = "https://registry.terraform.io/v1/modules/org/mod/aws/versions?" + constraint + "|" + ",".join(versions)
+    RegistryLoader.modules_versions_cache[endpoint] = order_versions_in_descending_order(list(versions))
+    module_params = ModuleParams("", "", "org/mod/aws", constraint, "", "")
+    module_params.tf_modules_versions_endpoint = endpoint
+
+    # when
+    try:
+        best_version = loader._find_best_version(module_params)
+    finally:
+        RegistryLoader.modules_versions_cache.pop(endpoint, None)
+
+    # then
+    assert best_version == expected
+
 
 @pytest.mark.parametrize(
     "tf_host_name, module_download_url, expected_result",
