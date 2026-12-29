@@ -214,3 +214,28 @@ def test_runner_loop_resource():
     assert summary["failed"] == 0
     assert summary["skipped"] == 0
     assert summary["parsing_errors"] == 0
+
+
+@pytest.mark.parametrize(
+    "graph_connector",
+    [
+        NetworkxConnector,
+        RustworkxConnector
+    ]
+)
+def test_runner_array_param_types(graph_connector):
+    # given
+    test_file = EXAMPLES_DIR / "array_types.bicep"
+
+    # when
+    report = Runner(db_connector=graph_connector()).run(
+        root_folder="", files=[str(test_file)], runner_filter=RunnerFilter(checks=["CKV_AZURE_3", "CKV_AZURE_131"])
+    )
+
+    # then
+    assert report.parsing_errors == []
+    assert report.passed_checks == []
+    assert {(c.check_id, c.resource) for c in report.failed_checks} == {
+        ("CKV_AZURE_3", "Microsoft.Storage/storageAccounts.storageAccount"),
+        ("CKV_AZURE_131", "string.password"),
+    }

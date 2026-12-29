@@ -33,4 +33,7 @@ class Registry(BaseCheckRegistry):
     def extract_entity_details(self, entity: dict[str, ParameterAttributes]) -> tuple[str, str, ParameterAttributes]:  # type:ignore[override]  # it's ok
         param_name, param = next(iter(entity.items()))
         param_type = param["type"]
+        if not isinstance(param_type, str):
+            # typed arrays are parsed to an object, ex. 'string[]' -> {"type": "array", "item_type": "string"}
+            param_type = param_type["type"]
         return param_type, param_name, param
