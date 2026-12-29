@@ -372,6 +372,9 @@ class TerraformVariableRenderer(VariableRenderer["TerraformLocalGraph"]):
             block_content = block_values.get("content")
             dynamic_values = block_values.get("for_each")
             dynamic_values = TerraformVariableRenderer._handle_for_loop_in_dynamic_values(dynamic_values)
+            if isinstance(dynamic_values, set):
+                # toset() renders to a python set, the code below expects a list
+                dynamic_values = list(dynamic_values)
             if not block_content or not dynamic_values or isinstance(dynamic_values, str):
                 continue
 
@@ -388,6 +391,10 @@ class TerraformVariableRenderer(VariableRenderer["TerraformLocalGraph"]):
                     for dynamic_argument in dynamic_arguments:
                         if dynamic_type == DYNAMIC_BLOCKS_MAPS:
                             if not isinstance(dynamic_value, dict):
+                                # a plain value, e.g. for_each = [22]: substitute direct `<block>.value` references
+                                argument_value = dpath.get(block_content, dynamic_argument, separator=DOT_SEPERATOR)
+                                if argument_value in (f"{block_name}.value", f'{block_name}["value"]'):
+                                    dpath.set(block_conf, dynamic_argument, dynamic_value, separator=DOT_SEPERATOR)
                                 continue
                             TerraformVariableRenderer._assign_dynamic_value_for_list(
                                 dynamic_value=dynamic_value,
