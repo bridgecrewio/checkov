@@ -1,5 +1,6 @@
 from checkov.terraform.checks.resource.base_resource_negative_value_check import BaseResourceNegativeValueCheck
 from checkov.common.models.enums import CheckCategories, CheckResult
+from checkov.terraform.checks.resource.gcp.metadata_boolean import TRUE_METADATA_VALUES
 
 
 class GoogleComputeSerialPorts(BaseResourceNegativeValueCheck):
@@ -27,7 +28,7 @@ class GoogleComputeSerialPorts(BaseResourceNegativeValueCheck):
         return 'metadata/[0]/serial-port-enable'
 
     def get_forbidden_values(self):
-        return [True]
+        return list(TRUE_METADATA_VALUES)
 
 
 check = GoogleComputeSerialPorts()

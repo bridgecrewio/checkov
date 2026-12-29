@@ -1,5 +1,6 @@
 from checkov.terraform.checks.resource.base_resource_value_check import BaseResourceValueCheck
 from checkov.common.models.enums import CheckCategories
+from checkov.terraform.checks.resource.gcp.metadata_boolean import TRUE_METADATA_VALUES
 
 
 class GoogleComputeProjectOSLogin(BaseResourceValueCheck):
@@ -13,8 +14,8 @@ class GoogleComputeProjectOSLogin(BaseResourceValueCheck):
     def get_inspected_key(self):
         return 'metadata/[0]/enable-oslogin'
 
-    def get_expected_value(self):
-        return "TRUE"
+    def get_expected_values(self):
+        return list(TRUE_METADATA_VALUES)
 
 
 check = GoogleComputeProjectOSLogin()
