@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import time
 import unittest
 import json
 from typing import Any
 
 import jsonschema
+import urllib.error
 import urllib.request
 
 from checkov.common.models.enums import CheckResult
@@ -396,10 +398,18 @@ class TestSarifReport(unittest.TestCase):
         )
 
 
-def get_sarif_schema() -> dict[str, Any]:
-    file_name, headers = urllib.request.urlretrieve(
-        "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json"
-    )
+def get_sarif_schema(attempts: int = 3) -> dict[str, Any]:
+    # retry the download to survive transient network errors (e.g. HTTP 503)
+    for attempt in range(1, attempts + 1):
+        try:
+            file_name, headers = urllib.request.urlretrieve(
+                "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json"
+            )
+            break
+        except (urllib.error.URLError, ConnectionError, TimeoutError):
+            if attempt == attempts:
+                raise
+            time.sleep(2 ** attempt)
     with open(file_name, "r") as file:
         schema = json.load(file)
     return schema

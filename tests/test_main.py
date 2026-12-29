@@ -4,10 +4,12 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import pytest
 from _pytest.logging import LogCaptureFixture
 from typing_extensions import Literal
 
 from checkov import main
+from checkov.common.checks_infra.registry import get_all_graph_checks_registries
 from checkov.common.runners.base_runner import BaseRunner
 from checkov.common.runners.runner_registry import RunnerRegistry
 from checkov.common.util.type_forcers import convert_str_to_optional_bool
@@ -145,6 +147,16 @@ def test_run_with_severity_skip_filter_without_api_key(caplog: LogCaptureFixture
     # then
     assert "Filtering checks by severity is only possible with an API key" in caplog.messages
 
+@pytest.fixture
+def restore_graph_checks_registries():
+    # --external-checks-dir loads checks into the shared graph registries, remove them again after the test
+    original_checks = [(registry, list(registry.checks)) for registry in get_all_graph_checks_registries()]
+    yield
+    for registry, checks in original_checks:
+        registry.checks = checks
+
+
+@pytest.mark.usefixtures("restore_graph_checks_registries")
 def test_run_custom_severity():
     custom_banner = "custom banner"
     resource_dir = Path(__file__).parent / "common/runner_registry/example_multi_iac"
@@ -162,6 +174,7 @@ def test_run_custom_severity():
         assert report.failed_checks[0].severity.name == "HIGH"
 
 
+@pytest.mark.usefixtures("restore_graph_checks_registries")
 def test_run_without_custom_severity():
     custom_banner = "custom banner"
     resource_dir = Path(__file__).parent / "common/runner_registry/example_multi_iac"
