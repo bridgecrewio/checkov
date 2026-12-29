@@ -20,9 +20,12 @@ class TestRevisionHash(unittest.TestCase):
         passing_resources = {
             "hash",
             "sub_dir_hash",
+            "shortened_hash",
         }
         failing_resources = {
             "tag",
+            "tag_starting_with_hex_characters",
+            "branch_starting_with_hex_characters",
             "tf_registry",
         }
 
