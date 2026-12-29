@@ -33,3 +33,24 @@ def test_parse_malformed_file():
     # then
     assert template is None
     assert file_lines is None
+
+
+def test_parse_array_types():
+    # given
+    test_file = EXAMPLES_DIR / "array_types.bicep"
+
+    # when
+    template, file_lines = Parser().parse(test_file)
+
+    # then
+    assert template is not None
+    assert file_lines is not None
+
+    assert template["parameters"]["appServicePrincipals"]["type"] == {"type": "array", "item_type": "string"}
+    assert template["parameters"]["allowedPorts"]["type"] == {"type": "array", "item_type": "int"}
+    assert template["parameters"]["subnetGroups"]["type"] == {
+        "type": "array",
+        "item_type": {"type": "array", "item_type": "string"},
+    }
+    assert template["outputs"]["principals"]["type"] == {"type": "array", "item_type": "string"}
+    assert len(template["resources"]) == 1

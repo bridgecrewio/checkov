@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "ac875cae507850b116b4fa81167387aa23836028ceb17b579f35f5ca7beee0be"
+            "sha256": "1f8f088197f14d41ce5ab3eed34c4238913bfb52d4a2a6bb022a6cd8bd9b0be5"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -1625,12 +1625,12 @@
         },
         "pycep-parser": {
             "hashes": [
-                "sha256:683bb001077c09f98408285b1b6ba10cfb3941610966c45d0638a0e1a5e1d2a4",
-                "sha256:8c3f99c0dc1301193b1bcbe0a44c6b2763f6d2daf24964ca48dcdfbb73087fa0"
+                "sha256:829a0f60e32ec0b834a5f3b5b057fc6f20e754f70a85ff2747495bb4c77e83eb",
+                "sha256:b7aa955212f8c526778596717018be8ed109412a531d79b595c02db547b99764"
             ],
             "index": "pypi",
-            "markers": "python_version >= '3.8' and python_version < '4.0'",
-            "version": "==0.5.1"
+            "markers": "python_version >= '3.10'",
+            "version": "==0.7.1"
         },
         "pycparser": {
             "hashes": [

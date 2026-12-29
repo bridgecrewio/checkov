@@ -10,6 +10,7 @@ EXAMPLES_DIR = Path(__file__).parent / "examples"
 
 def test_build_graph_from_source_directory():
     # given
+    array_types_file = EXAMPLES_DIR / "array_types.bicep"
     existing_file = EXAMPLES_DIR / "existing.bicep"
     playground_file = EXAMPLES_DIR / "playground.bicep"
     graph_file = EXAMPLES_DIR / "graph.bicep"
@@ -20,12 +21,12 @@ def test_build_graph_from_source_directory():
     local_graph, definitions = graph_manager.build_graph_from_source_directory(source_dir=str(EXAMPLES_DIR))
 
     # then
-    assert set(definitions.keys()) == {existing_file, playground_file, graph_file, loop_file}  # should not include 'malformed.bicep' file
+    assert set(definitions.keys()) == {array_types_file, existing_file, playground_file, graph_file, loop_file}  # should not include 'malformed.bicep' file
 
-    assert len(local_graph.vertices) == 48
+    assert len(local_graph.vertices) == 56
     # references are resolved within the declaring file only, 'graph.bicep' and 'loop.bicep' use 'location'
     # and 'storageAccountType' without declaring them, therefore no edges to the params in 'playground.bicep'
-    assert len(local_graph.edges) == 42
+    assert len(local_graph.edges) == 44
 
     storage_account_idx = local_graph.vertices_by_name["diagsAccount"]  # vertices_by_name exists for BicepGraphManager
     storage_account = local_graph.vertices[storage_account_idx]
@@ -41,10 +42,17 @@ def test_build_graph_from_source_directory():
         "config": {
             "name": "diags${uniqueString(resourceGroup().id)}",
             "location": {
-                "function": {
-                    "type": "resource_group",
-                    "parameters": {"resource_group_name": None, "subscription_id": None},
-                    "property_name": "location",
+                "operator": {
+                    "type": "property_accessor",
+                    "operands": {
+                        "operand_1": {
+                            "function": {
+                                "type": "resource_group",
+                                "parameters": {"resource_group_name": None, "subscription_id": None},
+                            }
+                        },
+                        "operand_2": "location",
+                    },
                 }
             },
             "sku": {"name": "Standard_LRS"},
@@ -82,10 +90,17 @@ def test_build_graph_from_definitions():
         "config": {
             "name": "diags${uniqueString(resourceGroup().id)}",
             "location": {
-                "function": {
-                    "type": "resource_group",
-                    "parameters": {"resource_group_name": None, "subscription_id": None},
-                    "property_name": "location",
+                "operator": {
+                    "type": "property_accessor",
+                    "operands": {
+                        "operand_1": {
+                            "function": {
+                                "type": "resource_group",
+                                "parameters": {"resource_group_name": None, "subscription_id": None},
+                            }
+                        },
+                        "operand_2": "location",
+                    },
                 }
             },
             "sku": {"name": "Standard_LRS"},
