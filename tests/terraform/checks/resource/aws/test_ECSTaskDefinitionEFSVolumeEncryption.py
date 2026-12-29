@@ -124,6 +124,8 @@ resource "aws_ecs_task_definition" "test" {
             "aws_ecs_task_definition.disabled_then_disabled",
             "aws_ecs_task_definition.enabled_then_omitted",
             "aws_ecs_task_definition.non_efs_then_disabled",
+            "aws_ecs_task_definition.enabled_then_non_efs_then_omitted",
+            "aws_ecs_task_definition.omitted_then_non_efs_then_enabled",
         }
         expected_failing_evaluated_keys = {
             "aws_ecs_task_definition.enabled_then_disabled": ["volume/[1]/efs_volume_configuration/[0]"],
@@ -131,6 +133,8 @@ resource "aws_ecs_task_definition" "test" {
             "aws_ecs_task_definition.disabled_then_disabled": ["volume/[0]/efs_volume_configuration/[0]"],
             "aws_ecs_task_definition.enabled_then_omitted": ["volume/[1]/efs_volume_configuration/[0]"],
             "aws_ecs_task_definition.non_efs_then_disabled": ["volume/[1]/efs_volume_configuration/[0]"],
+            "aws_ecs_task_definition.enabled_then_non_efs_then_omitted": ["volume/[2]/efs_volume_configuration/[0]"],
+            "aws_ecs_task_definition.omitted_then_non_efs_then_enabled": ["volume/[0]/efs_volume_configuration/[0]"],
         }
 
         passed_check_resources = {c.resource for c in report.passed_checks}
