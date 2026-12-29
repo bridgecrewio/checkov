@@ -21,6 +21,11 @@ class ElasticsearchDomainHA(BaseResourceCheck):
         self.evaluated_keys = ["cluster_config"]
         config = conf.get("cluster_config")
         if config and isinstance(config, list):
+            # dedicated_master_count is ignored unless dedicated_master_enabled is true (provider default: false)
+            master_enabled = config[0].get("dedicated_master_enabled")
+            if not (master_enabled and isinstance(master_enabled, list) and master_enabled[0] in (True, "true")):
+                return CheckResult.FAILED
+
             master_count = config[0].get("dedicated_master_count")
             if (
                 master_count

@@ -17,6 +17,7 @@ resource "aws_elasticsearch_domain" "pass" {
 
   cluster_config {
     instance_type = "r4.large.elasticsearch"
+    dedicated_master_enabled = true
     dedicated_master_count = 3
     zone_awareness_enabled=true
   }
@@ -49,5 +50,26 @@ resource "aws_elasticsearch_domain" "fail2" {
 
   tags = {
     Domain = "TestDomain"
+  }
+}
+
+resource "aws_elasticsearch_domain" "fail_masters_disabled" {
+  domain_name = "example"
+
+  cluster_config {
+    instance_type            = "r4.large.elasticsearch"
+    dedicated_master_enabled = false
+    dedicated_master_count   = 3
+    zone_awareness_enabled   = true
+  }
+}
+
+resource "aws_elasticsearch_domain" "fail_masters_flag_omitted" {
+  domain_name = "example"
+
+  cluster_config {
+    instance_type          = "r4.large.elasticsearch"
+    dedicated_master_count = 3
+    zone_awareness_enabled = true
   }
 }
