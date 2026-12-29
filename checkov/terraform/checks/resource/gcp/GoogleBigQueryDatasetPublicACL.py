@@ -12,6 +12,13 @@ ALLOWED_ACCESS_TYPES = (
     "view",
     "routine",
     "dataset",
+    "iam_member",
+    "special_group",
+)
+
+PUBLIC_ACCESS_GROUPS = (
+    ["allAuthenticatedUsers"],
+    ["allUsers"],
 )
 
 
@@ -31,15 +38,15 @@ class GoogleBigQueryDatasetPublicACL(BaseResourceCheck):
         :return: <CheckResult>
         """
         if "access" in conf.keys():
-            for access in conf["access"]:
-                if "special_group" in access:
-                    if access["special_group"] in [["allAuthenticatedUsers"], ["allUsers"]]:
-                        self.evaluated_keys = [f'access/[{conf["access"].index(access)}]/special_group']
+            for idx, access in enumerate(conf["access"]):
+                for key in ("special_group", "iam_member"):
+                    if access.get(key) in PUBLIC_ACCESS_GROUPS:
+                        self.evaluated_keys = [f'access/[{idx}]/{key}']
                         return CheckResult.FAILED
                 # access block with only the role key found in the statefile
                 # when manually adding "allUsers" to the dataset
-                elif not any(key in access for key in ALLOWED_ACCESS_TYPES):
-                    self.evaluated_keys = [f'access/[{conf["access"].index(access)}]']
+                if not any(key in access for key in ALLOWED_ACCESS_TYPES):
+                    self.evaluated_keys = [f'access/[{idx}]']
                     return CheckResult.FAILED
             self.evaluated_keys = ['access']
         return CheckResult.PASSED

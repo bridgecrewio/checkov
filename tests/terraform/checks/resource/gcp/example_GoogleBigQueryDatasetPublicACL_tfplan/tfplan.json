@@ -1,0 +1,122 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.13.0",
+  "planned_values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "google_bigquery_dataset.public_member",
+          "mode": "managed",
+          "type": "google_bigquery_dataset",
+          "name": "public_member",
+          "provider_name": "registry.terraform.io/hashicorp/google",
+          "schema_version": 0,
+          "values": {
+            "dataset_id": "example_dataset",
+            "location": "US",
+            "access": [
+              {
+                "role": "READER",
+                "iam_member": "allUsers",
+                "special_group": "",
+                "user_by_email": "",
+                "group_by_email": "",
+                "domain": ""
+              }
+            ]
+          },
+          "sensitive_values": {
+            "access": [{}]
+          }
+        },
+        {
+          "address": "google_bigquery_dataset.private_member",
+          "mode": "managed",
+          "type": "google_bigquery_dataset",
+          "name": "private_member",
+          "provider_name": "registry.terraform.io/hashicorp/google",
+          "schema_version": 0,
+          "values": {
+            "dataset_id": "example_dataset",
+            "location": "US",
+            "access": [
+              {
+                "role": "READER",
+                "iam_member": "user:foo@example.com",
+                "special_group": "",
+                "user_by_email": "",
+                "group_by_email": "",
+                "domain": ""
+              }
+            ]
+          },
+          "sensitive_values": {
+            "access": [{}]
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "google_bigquery_dataset.public_member",
+      "mode": "managed",
+      "type": "google_bigquery_dataset",
+      "name": "public_member",
+      "provider_name": "registry.terraform.io/hashicorp/google",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "dataset_id": "example_dataset",
+          "location": "US",
+          "access": [
+            {
+              "role": "READER",
+              "iam_member": "allUsers",
+              "special_group": "",
+              "user_by_email": "",
+              "group_by_email": "",
+              "domain": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "access": [{}]
+        }
+      }
+    },
+    {
+      "address": "google_bigquery_dataset.private_member",
+      "mode": "managed",
+      "type": "google_bigquery_dataset",
+      "name": "private_member",
+      "provider_name": "registry.terraform.io/hashicorp/google",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "dataset_id": "example_dataset",
+          "location": "US",
+          "access": [
+            {
+              "role": "READER",
+              "iam_member": "user:foo@example.com",
+              "special_group": "",
+              "user_by_email": "",
+              "group_by_email": "",
+              "domain": ""
+            }
+          ]
+        },
+        "after_unknown": {},
+        "before_sensitive": false,
+        "after_sensitive": {
+          "access": [{}]
+        }
+      }
+    }
+  ]
+}

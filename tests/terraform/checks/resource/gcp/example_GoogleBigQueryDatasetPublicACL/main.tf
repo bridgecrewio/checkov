@@ -135,3 +135,39 @@ resource "google_bigquery_dataset" "fail_new_key" {
     new_key = "new_value"  # this test a possible new addition
   }
 }
+
+resource "google_bigquery_dataset" "pass_iam_member" {
+  dataset_id    = "example_dataset"
+  friendly_name = "test"
+  description   = "This is a test description"
+  location      = "US"
+
+  access {
+    role       = "READER"
+    iam_member = "principalSet://iam.googleapis.com/locations/global/workforcePools/example-pool/group/example-group"
+  }
+}
+
+resource "google_bigquery_dataset" "fail_iam_member" {
+  dataset_id    = "example_dataset"
+  friendly_name = "test"
+  description   = "This is a test description"
+  location      = "US"
+
+  access {
+    role       = "READER"
+    iam_member = "allUsers"
+  }
+}
+
+resource "google_bigquery_dataset" "fail_iam_member_authenticated" {
+  dataset_id    = "example_dataset"
+  friendly_name = "test"
+  description   = "This is a test description"
+  location      = "US"
+
+  access {
+    role       = "READER"
+    iam_member = "allAuthenticatedUsers"
+  }
+}
