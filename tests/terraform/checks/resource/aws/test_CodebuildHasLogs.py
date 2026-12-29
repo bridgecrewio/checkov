@@ -19,9 +19,15 @@ class TestCodebuildHasLogs(unittest.TestCase):
 
         passing_resources = {
             "aws_codebuild_project.pass",
+            "aws_codebuild_project.pass_cloudwatch_default_status",
+            "aws_codebuild_project.pass_only_s3",
+            "aws_codebuild_project.pass_unknown_status",
         }
         failing_resources = {
             "aws_codebuild_project.fail",
+            "aws_codebuild_project.fail_cloudwatch_disabled",
+            "aws_codebuild_project.fail_both_disabled",
+            "aws_codebuild_project.fail_s3_default_status",
         }
 
         passed_check_resources = {c.resource for c in report.passed_checks}
@@ -30,7 +36,7 @@ class TestCodebuildHasLogs(unittest.TestCase):
         self.assertEqual(summary["passed"], len(passing_resources))
         self.assertEqual(summary["failed"], len(failing_resources))
         self.assertEqual(summary["parsing_errors"], 0)
-        self.assertEqual(summary["resource_count"], 2)
+        self.assertEqual(summary["resource_count"], 8)
 
         self.assertEqual(passing_resources, passed_check_resources)
         self.assertEqual(failing_resources, failed_check_resources)
