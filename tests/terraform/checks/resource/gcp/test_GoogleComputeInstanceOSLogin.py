@@ -124,5 +124,35 @@ class TestGoogleComputeInstanceOSLogin(unittest.TestCase):
         self.assertEqual(CheckResult.UNKNOWN, scan_result)
 
 
+    def test_documented_false_values(self):
+        for value in (False, "FALSE", "false", "False", "0", "N", "n", "No", "no"):
+            hcl_value = "false" if value is False else f'"{value}"'
+            with self.subTest(value=value):
+                hcl_res = hcl2.loads(f"""
+                    resource "google_compute_instance" "default" {{
+                      name = "test"
+                      metadata = {{
+                        enable-oslogin = {hcl_value}
+                      }}
+                    }}
+                """)
+                resource_conf = hcl_res['resource'][0]['google_compute_instance']['default']
+                self.assertEqual(CheckResult.FAILED, check.scan_resource_conf(conf=resource_conf))
+
+    def test_documented_true_values(self):
+        for value in (True, "TRUE", "true", "True", "1", "Y", "y", "Yes", "yes"):
+            hcl_value = "true" if value is True else f'"{value}"'
+            with self.subTest(value=value):
+                hcl_res = hcl2.loads(f"""
+                    resource "google_compute_instance" "default" {{
+                      name = "test"
+                      metadata = {{
+                        enable-oslogin = {hcl_value}
+                      }}
+                    }}
+                """)
+                resource_conf = hcl_res['resource'][0]['google_compute_instance']['default']
+                self.assertEqual(CheckResult.PASSED, check.scan_resource_conf(conf=resource_conf))
+
 if __name__ == '__main__':
     unittest.main()

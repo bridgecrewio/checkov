@@ -1,5 +1,6 @@
 from checkov.terraform.checks.resource.base_resource_negative_value_check import BaseResourceNegativeValueCheck
 from checkov.common.models.enums import CheckCategories, CheckResult
+from checkov.terraform.checks.resource.gcp.metadata_boolean import FALSE_METADATA_VALUES
 
 
 class GoogleComputeInstanceOSLogin(BaseResourceNegativeValueCheck):
@@ -28,7 +29,7 @@ class GoogleComputeInstanceOSLogin(BaseResourceNegativeValueCheck):
         return 'metadata/[0]/enable-oslogin'
 
     def get_forbidden_values(self):
-        return [False]
+        return list(FALSE_METADATA_VALUES)
 
 
 check = GoogleComputeInstanceOSLogin()
