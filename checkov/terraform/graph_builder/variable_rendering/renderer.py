@@ -376,7 +376,9 @@ class TerraformVariableRenderer(VariableRenderer["TerraformLocalGraph"]):
                 continue
 
             dynamic_arguments: list[str] = []
-            TerraformVariableRenderer._extract_dynamic_arguments(block_name, block_content, dynamic_arguments, [])
+            # references inside `content` use the iterator name, which defaults to the block label
+            iterator_name = block_values.get("iterator") or block_name
+            TerraformVariableRenderer._extract_dynamic_arguments(iterator_name, block_content, dynamic_arguments, [])
             if not dynamic_arguments and len(dynamic_values) == 1:
                 for argument, _ in block_content.items():
                     dynamic_arguments.append(argument)
