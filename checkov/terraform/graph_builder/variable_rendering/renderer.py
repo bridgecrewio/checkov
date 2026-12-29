@@ -388,6 +388,10 @@ class TerraformVariableRenderer(VariableRenderer["TerraformLocalGraph"]):
                     for dynamic_argument in dynamic_arguments:
                         if dynamic_type == DYNAMIC_BLOCKS_MAPS:
                             if not isinstance(dynamic_value, dict):
+                                # a plain value, e.g. for_each = [22]: substitute direct `<block>.value` references
+                                argument_value = dpath.get(block_content, dynamic_argument, separator=DOT_SEPERATOR)
+                                if argument_value in (f"{block_name}.value", f'{block_name}["value"]'):
+                                    dpath.set(block_conf, dynamic_argument, dynamic_value, separator=DOT_SEPERATOR)
                                 continue
                             TerraformVariableRenderer._assign_dynamic_value_for_list(
                                 dynamic_value=dynamic_value,
