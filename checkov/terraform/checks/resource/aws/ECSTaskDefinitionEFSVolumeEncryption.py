@@ -18,9 +18,8 @@ class ECSTaskDefinitionEFSVolumeEncryption(BaseResourceCheck):
                     for efs_idx, efs in enumerate(volume['efs_volume_configuration']):
                         if isinstance(efs, dict):
                             self.evaluated_keys = [f'volume/[{volume_idx}]/efs_volume_configuration/[{efs_idx}]']
-                            if 'transit_encryption' in efs and efs['transit_encryption'] == ['ENABLED']:
-                                return CheckResult.PASSED
-                            return CheckResult.FAILED
+                            if efs.get('transit_encryption') != ['ENABLED']:
+                                return CheckResult.FAILED
         return CheckResult.PASSED
 
 
