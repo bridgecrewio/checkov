@@ -16,14 +16,17 @@ class DLMScheduleCrossRegionEncryption(BaseResourceCheck):
 
             if policy.get("schedule") and isinstance(policy.get("schedule"), list):
                 schedules = policy.get("schedule")
+                has_copy_rule = False
                 for idx, schedule in enumerate(schedules):
                     if schedule.get("cross_region_copy_rule") and isinstance(schedule.get("cross_region_copy_rule"), list):
+                        has_copy_rule = True
                         for c_idx, cross_schedule_rule in enumerate(schedule.get("cross_region_copy_rule")):
                             if isinstance(cross_schedule_rule, dict) and cross_schedule_rule.get("encrypted") != [True]:
                                 self.evaluated_keys = [
                                     f"policy_details/schedule/{idx}/cross_region_copy_rule/{c_idx}/encrypted"]
                                 return CheckResult.FAILED
-                        return CheckResult.PASSED
+                if has_copy_rule:
+                    return CheckResult.PASSED
         return CheckResult.UNKNOWN
 
 
