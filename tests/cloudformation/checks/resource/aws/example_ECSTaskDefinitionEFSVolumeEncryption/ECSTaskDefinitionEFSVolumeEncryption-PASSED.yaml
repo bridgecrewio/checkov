@@ -51,3 +51,48 @@ Resources:
         - Name: MyVolume
           Host:
             SourcePath: "/source/path"
+  EnabledFollowedByEnabled:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      ContainerDefinitions:
+        - Name: "busybox"
+          Image: "busybox"
+          Cpu: 256
+          EntryPoint:
+            - "sh"
+            - "-c"
+          Memory: 512
+          Command:
+            - "/bin/sh -c \"while true; do /bin/date > /var/www/my-vol/date; sleep 1; done\""
+          Essential: true
+      Volumes:
+        - Name: MyEncryptedVolume1
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId1
+            TransitEncryption: "ENABLED"
+        - Name: MyEncryptedVolume2
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId2
+            TransitEncryption: "ENABLED"
+  NonEFSVolumeFollowedByEnabledEFS:
+    Type: AWS::ECS::TaskDefinition
+    Properties:
+      ContainerDefinitions:
+        - Name: "busybox"
+          Image: "busybox"
+          Cpu: 256
+          EntryPoint:
+            - "sh"
+            - "-c"
+          Memory: 512
+          Command:
+            - "/bin/sh -c \"while true; do /bin/date > /var/www/my-vol/date; sleep 1; done\""
+          Essential: true
+      Volumes:
+        - Name: MyHostVolume
+          Host:
+            SourcePath: "/source/path"
+        - Name: MyEncryptedVolume
+          EFSVolumeConfiguration:
+            FilesystemId: FilesystemId
+            TransitEncryption: "ENABLED"
