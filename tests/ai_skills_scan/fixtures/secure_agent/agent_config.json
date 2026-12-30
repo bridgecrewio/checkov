@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "docs": {
+      "command": "npx",
+      "args": ["@modelcontextprotocol/server-everything@1.2.3"]
+    }
+  },
+  "auto_approve": false,
+  "sandbox_enabled": true,
+  "require_approval": true
+}

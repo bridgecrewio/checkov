@@ -10,6 +10,7 @@ from typing import List, Optional, Tuple, Union
 from tabulate import tabulate
 
 from checkov.ansible.checks.registry import registry as ansible_registry
+from checkov.ai_skills_scan.checks.registry import registry as ai_skills_scan_registry
 from checkov.argo_workflows.checks.registry import registry as argo_workflows_registry
 from checkov.arm.registry import arm_resource_registry, arm_parameter_registry
 from checkov.azure_pipelines.checks.registry import registry as azure_pipelines_registry
@@ -195,6 +196,8 @@ def get_checks(frameworks: Optional[List[str]] = None, use_bc_ids: bool = False,
                     check_id = metadata_integration.get_bc_id(check_id)
                 check_link = get_check_link(inspect.getfile(metadata_integration.__class__))
                 printable_checks_list.append((check_id, check_type, "secrets", check_type, "secrets", check_link))
+    if any(x in framework_list for x in ("all", "ai_skills_scan")):
+        add_from_repository(ai_skills_scan_registry, "ai_skills_scan", "ai_skills_scan")
     return sorted(printable_checks_list, key=get_compare_key)  # type:ignore[arg-type]
 
 

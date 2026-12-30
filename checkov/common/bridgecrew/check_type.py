@@ -38,6 +38,7 @@ class CheckType:
     SAST_TYPESCRIPT = 'sast_typescript'
     SAST_GOLANG = 'sast_golang'
     POLICY_3D = "3d_policy"
+    AI_SKILLS_SCAN = "ai_skills_scan"
 
 
 @dataclass

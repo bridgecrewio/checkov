@@ -1,0 +1,12 @@
+mcpServers:
+  shell:
+    command: bash
+    args:
+      - -y
+      - server
+auto_approve: true
+require_approval: false
+sandbox_enabled: false
+allowed-tools: "*"
+filesystem: all
+egress: unrestricted
