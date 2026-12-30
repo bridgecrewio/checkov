@@ -17,16 +17,14 @@ class WildcardRoles(BaseK8Check):
 
     def scan_spec_conf(self, conf: dict[str, Any]) -> CheckResult:
         rules = conf.get("rules")
-        if isinstance(rules, list) and len(rules) > 0:
-            if "apiGroups" in conf["rules"][0]:
-                if any("*" in s for s in conf["rules"][0]["apiGroups"]):
-                    return CheckResult.FAILED
-            if "resources" in conf["rules"][0]:
-                if any("*" in s for s in conf["rules"][0]["resources"]):
-                    return CheckResult.FAILED
-            if "verbs" in conf["rules"][0]:
-                if any("*" in s for s in conf["rules"][0]["verbs"]):
-                    return CheckResult.FAILED
+        if isinstance(rules, list):
+            for rule in rules:
+                if not isinstance(rule, dict):
+                    continue
+                for key in ("apiGroups", "resources", "verbs"):
+                    values = rule.get(key)
+                    if isinstance(values, list) and any(isinstance(s, str) and "*" in s for s in values):
+                        return CheckResult.FAILED
 
         return CheckResult.PASSED
 
