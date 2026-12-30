@@ -27,6 +27,9 @@ class TestNSGRuleSSHAccessRestricted(unittest.TestCase):
             "azurerm_network_security_rule.range",
             "azurerm_network_security_rule.ranges_prefixes",
             "azurerm_network_security_rule.ssh",
+            "azurerm_network_security_rule.ssh_ipv4_cidr",
+            "azurerm_network_security_rule.ssh_ipv6_cidr",
+            "azurerm_network_security_rule.ssh_ipv6_prefixes",
             "azurerm_network_security_group.ranges",
         }
 
@@ -34,7 +37,7 @@ class TestNSGRuleSSHAccessRestricted(unittest.TestCase):
         failed_check_resources = {c.resource for c in report.failed_checks}
 
         self.assertEqual(summary["passed"], 3)
-        self.assertEqual(summary["failed"], 5)
+        self.assertEqual(summary["failed"], 8)
         self.assertEqual(summary["skipped"], 0)
         self.assertEqual(summary["parsing_errors"], 0)
 

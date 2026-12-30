@@ -11,6 +11,14 @@ INTERNET_ADDRESSES = ["*", "0.0.0.0", "<nw>/0", "/0", "internet", "any"]  # nose
 PORT_RANGE = re.compile(r"\d+-\d+")
 
 
+def is_internet_address(prefix: Any) -> bool:
+    if not isinstance(prefix, str):
+        return False
+    prefix = prefix.lower()
+    # any /0 CIDR (0.0.0.0/0, ::/0, ...) covers the whole address space
+    return prefix in INTERNET_ADDRESSES or prefix.endswith("/0")
+
+
 class NSGRulePortAccessRestricted(BaseResourceCheck):
     def __init__(self, name: str, check_id: str, port: int, protocols: Optional[Tuple[str, ...]] = None) -> None:
         supported_resources = (
@@ -63,7 +71,7 @@ class NSGRulePortAccessRestricted(BaseResourceCheck):
                                 for portRange in portRanges:
                                     if self.is_port_in_range(portRange):
                                         for prefix in sourcePrefixes:
-                                            if prefix in INTERNET_ADDRESSES:
+                                            if is_internet_address(prefix):
                                                 return CheckResult.FAILED
 
         return CheckResult.PASSED
