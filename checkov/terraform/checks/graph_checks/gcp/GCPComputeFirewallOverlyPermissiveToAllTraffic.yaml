@@ -16,25 +16,54 @@ definition:
       attribute: "direction"
       operator: "equals"
       value: "EGRESS"
+    # No allow block may use protocol "all". A plain not_equals on
+    # allow.protocol passes when any other allow block (for example tcp)
+    # exists alongside an "all" block, so match the "all" block directly.
     - cond_type: "attribute"
       resource_types:
         - "google_compute_firewall"
-      attribute: "allow.protocol"
-      operator: "not_equals"
-      value: "all"
+      attribute: "allow[?(@.protocol == 'all')]"
+      operator: "jsonpath_not_exists"
     - cond_type: "attribute"
       resource_types:
         - "google_compute_firewall"
       attribute: "deny.protocol"
       operator: "equals"
       value: "all"
-    - cond_type: "attribute"
-      resource_types:
-        - "google_compute_firewall"
-      attribute: "source_ranges"
-      operator: "not_intersects"
-      value:
-        - "::/0"
-        - "::0"
-        - "0.0.0.0"
-        - "0.0.0.0/0"
+    # The source must be restricted. When source_ranges, source_tags and
+    # source_service_accounts are all omitted, GCP defaults the source to
+    # 0.0.0.0/0, so an absent source_ranges is unrestricted, not safe.
+    - or:
+        - and:
+            - cond_type: "attribute"
+              resource_types:
+                - "google_compute_firewall"
+              attribute: "source_ranges"
+              operator: "exists"
+            - cond_type: "attribute"
+              resource_types:
+                - "google_compute_firewall"
+              attribute: "source_ranges"
+              operator: "not_intersects"
+              value:
+                - "::/0"
+                - "::0"
+                - "0.0.0.0"
+                - "0.0.0.0/0"
+        - and:
+            - cond_type: "attribute"
+              resource_types:
+                - "google_compute_firewall"
+              attribute: "source_ranges"
+              operator: "not_exists"
+            - or:
+                - cond_type: "attribute"
+                  resource_types:
+                    - "google_compute_firewall"
+                  attribute: "source_tags"
+                  operator: "exists"
+                - cond_type: "attribute"
+                  resource_types:
+                    - "google_compute_firewall"
+                  attribute: "source_service_accounts"
+                  operator: "exists"

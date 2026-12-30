@@ -124,3 +124,46 @@ resource "google_compute_firewall" "fail_source_ranges" {
     "0.0.0.0/0"
   ]
 }
+# fail - no source_ranges, source_tags or source_service_accounts:
+# GCP defaults the source to 0.0.0.0/0
+resource "google_compute_firewall" "fail_no_source" {
+  name    = "fail-no-source"
+  network = "foo"
+  allow {
+    protocol = "all"
+  }
+}
+
+# fail - an "all" allow block next to a tcp allow block is still unrestricted
+resource "google_compute_firewall" "fail_tcp_and_all" {
+  name          = "fail-tcp-and-all"
+  network       = "foo"
+  source_ranges = ["0.0.0.0/0"]
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+  allow {
+    protocol = "all"
+  }
+}
+
+# pass - source restricted by tag, so no 0.0.0.0/0 default applies
+resource "google_compute_firewall" "pass_source_tags" {
+  name        = "pass-source-tags"
+  network     = "foo"
+  source_tags = ["web"]
+  allow {
+    protocol = "all"
+  }
+}
+
+# pass - source restricted by service account
+resource "google_compute_firewall" "pass_source_service_accounts" {
+  name                    = "pass-source-service-accounts"
+  network                 = "foo"
+  source_service_accounts = ["svc@example.iam.gserviceaccount.com"]
+  allow {
+    protocol = "all"
+  }
+}
