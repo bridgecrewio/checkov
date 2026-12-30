@@ -25,6 +25,7 @@ class PodSecurityContext(BaseK8Check):
             "ReplicationController",
             "Job",
             "CronJob",
+            "Rollout",
         )
         categories = (CheckCategories.KUBERNETES,)
         super().__init__(name=name, id=id, categories=categories, supported_entities=supported_kind)

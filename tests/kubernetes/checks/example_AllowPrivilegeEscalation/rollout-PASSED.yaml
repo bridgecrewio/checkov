@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: rollout-allow-privilege-escalation-passed
+  namespace: prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rollout-passed
+  template:
+    metadata:
+      labels:
+        app: rollout-passed
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.25
+          securityContext:
+            allowPrivilegeEscalation: false
