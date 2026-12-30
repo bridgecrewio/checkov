@@ -21,6 +21,10 @@ class TestGoogleComputeFirewallUnrestrictedIngress22(unittest.TestCase):
             "google_compute_firewall.restricted",
             "google_compute_firewall.allow_null",
             "google_compute_firewall.allow_different_int",
+            "google_compute_firewall.allow_no_ports_restricted",
+            "google_compute_firewall.allow_icmp_open",
+            "google_compute_firewall.allow_ssh_source_tags",
+            "google_compute_firewall.egress_ssh_no_source",
             "google_compute_firewall.firewall_demo[\"firewall-02\"]",
             "google_compute_firewall.firewall_demo[\"firewall-04\"]",
             "google_compute_firewall.firewall_demo[\"firewall-05\"]",
@@ -31,6 +35,10 @@ class TestGoogleComputeFirewallUnrestrictedIngress22(unittest.TestCase):
             "google_compute_firewall.allow_multiple",
             "google_compute_firewall.allow_ssh_int",
             "google_compute_firewall.allow_all",
+            "google_compute_firewall.allow_no_ports_open",
+            "google_compute_firewall.allow_protocol_all_open",
+            "google_compute_firewall.allow_ssh_ipv6_open",
+            "google_compute_firewall.allow_ssh_default_source",
             "google_compute_firewall.firewall_demo[\"firewall-01\"]",
         }
 
@@ -41,7 +49,7 @@ class TestGoogleComputeFirewallUnrestrictedIngress22(unittest.TestCase):
         self.assertEqual(summary["failed"], len(failed_check_resources))
         self.assertEqual(summary["skipped"], 0)
         self.assertEqual(summary["parsing_errors"], 0)
-        self.assertEqual(summary["resource_count"], 12)  # 1 unknown
+        self.assertEqual(summary["resource_count"], 20)  # 1 unknown
 
         self.assertEqual(passing_resources, passed_check_resources)
         self.assertEqual(failing_resources, failed_check_resources)

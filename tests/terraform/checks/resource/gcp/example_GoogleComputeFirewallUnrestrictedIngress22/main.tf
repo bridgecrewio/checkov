@@ -39,6 +39,55 @@ resource "google_compute_firewall" "allow_null" {
   target_tags   = ["ssh"]
 }
 
+resource "google_compute_firewall" "allow_no_ports_restricted" {
+  name    = "example"
+  network = "google_compute_network.vpc.name"
+
+  allow {
+    protocol = "tcp"
+  }
+
+  source_ranges = ["172.1.2.3/32"]
+  target_tags   = ["ssh"]
+}
+
+resource "google_compute_firewall" "allow_icmp_open" {
+  name    = "example"
+  network = "google_compute_network.vpc.name"
+
+  allow {
+    protocol = "icmp"
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+}
+
+resource "google_compute_firewall" "allow_ssh_source_tags" {
+  name    = "example"
+  network = "google_compute_network.vpc.name"
+
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+
+  source_tags = ["bastion"]
+  target_tags = ["ssh"]
+}
+
+resource "google_compute_firewall" "egress_ssh_no_source" {
+  name      = "example"
+  network   = "google_compute_network.vpc.name"
+  direction = "EGRESS"
+
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+
+  destination_ranges = ["0.0.0.0/0"]
+}
+
 # fail
 
 resource "google_compute_firewall" "allow_all" {
@@ -75,6 +124,50 @@ resource "google_compute_firewall" "allow_multiple" {
   }
 
   source_ranges = ["0.0.0.0/0"]
+}
+
+resource "google_compute_firewall" "allow_no_ports_open" {
+  name    = "example"
+  network = "google_compute_network.vpc.name"
+
+  allow {
+    protocol = "tcp"
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+}
+
+resource "google_compute_firewall" "allow_protocol_all_open" {
+  name    = "example"
+  network = "google_compute_network.vpc.name"
+
+  allow {
+    protocol = "all"
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+}
+
+resource "google_compute_firewall" "allow_ssh_ipv6_open" {
+  name    = "example"
+  network = "google_compute_network.vpc.name"
+
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+
+  source_ranges = ["::/0"]
+}
+
+resource "google_compute_firewall" "allow_ssh_default_source" {
+  name    = "example"
+  network = "google_compute_network.vpc.name"
+
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
 }
 
 # unknown
