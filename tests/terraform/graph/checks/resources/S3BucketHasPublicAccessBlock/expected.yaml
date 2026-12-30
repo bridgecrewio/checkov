@@ -5,3 +5,6 @@ fail:
   - "aws_s3_bucket.bucket_bad_2"
   - "aws_s3_bucket.bucket_bad_3"
   - "aws_s3_bucket.bucket_bad_4"
+  - "aws_s3_bucket.bucket_bad_5"
+  - "aws_s3_bucket.bucket_bad_6"
+  - "aws_s3_bucket.bucket_bad_7"
