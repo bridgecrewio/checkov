@@ -97,3 +97,11 @@ definition:
         connected_resource_types:
           - aws_s3_bucket_acl
         operator: not_exists
+      # An inline grant block on the bucket itself (the provider conflicts
+      # it with acl, so it only reaches this branch) must not give WRITE,
+      # WRITE_ACP or FULL_CONTROL to AllUsers.
+      - cond_type: attribute
+        resource_types:
+          - aws_s3_bucket
+        attribute: "grant[?(@.uri == 'http://acs.amazonaws.com/groups/global/AllUsers' & (@.permissions[*] == 'WRITE' | @.permissions[*] == 'WRITE_ACP' | @.permissions[*] == 'FULL_CONTROL'))]"
+        operator: jsonpath_not_exists

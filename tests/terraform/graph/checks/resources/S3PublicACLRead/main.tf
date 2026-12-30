@@ -169,3 +169,33 @@ resource "aws_s3_bucket_acl" "grant_public_read_all" {
     }
   }
 }
+
+# fail - inline grant gives READ to AllUsers
+resource "aws_s3_bucket" "inline_grant_allusers_read" {
+  bucket = "example"
+  grant {
+    type        = "Group"
+    uri         = "http://acs.amazonaws.com/groups/global/AllUsers"
+    permissions = ["READ"]
+  }
+}
+
+# fail - inline grant gives READ to AuthenticatedUsers
+resource "aws_s3_bucket" "inline_grant_authenticated_read" {
+  bucket = "example"
+  grant {
+    type        = "Group"
+    uri         = "http://acs.amazonaws.com/groups/global/AuthenticatedUsers"
+    permissions = ["READ"]
+  }
+}
+
+# pass - inline grant to a canonical user only
+resource "aws_s3_bucket" "inline_grant_canonical_user" {
+  bucket = "example"
+  grant {
+    type        = "CanonicalUser"
+    id          = "123456789012"
+    permissions = ["FULL_CONTROL"]
+  }
+}

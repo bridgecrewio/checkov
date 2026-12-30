@@ -145,3 +145,32 @@ resource "aws_s3_bucket_acl" "acl_for_bucket_with_read_acl" {
     }
   }
 }
+# fail - inline grant gives WRITE to AllUsers
+resource "aws_s3_bucket" "inline_grant_allusers_write" {
+  bucket = "example"
+  grant {
+    type        = "Group"
+    uri         = "http://acs.amazonaws.com/groups/global/AllUsers"
+    permissions = ["READ", "WRITE"]
+  }
+}
+
+# pass - inline grant to AllUsers is READ only
+resource "aws_s3_bucket" "inline_grant_allusers_read_only" {
+  bucket = "example"
+  grant {
+    type        = "Group"
+    uri         = "http://acs.amazonaws.com/groups/global/AllUsers"
+    permissions = ["READ"]
+  }
+}
+
+# pass - inline grant to a canonical user only
+resource "aws_s3_bucket" "inline_grant_canonical_user" {
+  bucket = "example"
+  grant {
+    type        = "CanonicalUser"
+    id          = "123456789012"
+    permissions = ["FULL_CONTROL"]
+  }
+}
