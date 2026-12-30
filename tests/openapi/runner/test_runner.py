@@ -1,4 +1,6 @@
 import os
+import shutil
+import tempfile
 import unittest
 import json
 
@@ -146,6 +148,23 @@ class TestRunnerValid(unittest.TestCase):
 
         json_sarif_report = Sarif(reports=[report], tool="test").json
         self.assertEqual(len(json_sarif_report["runs"][0]["results"]), len(expected_report_dict["runs"][0]["results"]))
+
+    def test_runner_skips_broken_symlink(self) -> None:
+        current_dir = os.path.dirname(__file__)
+        valid_file_path = os.path.join(current_dir, "resources", "v2", "example.json")
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            shutil.copy(valid_file_path, tmp_dir)
+            baseline = Runner().run(root_folder=tmp_dir, runner_filter=RunnerFilter(framework=["openapi"]))
+
+            os.symlink(os.path.join(tmp_dir, "does_not_exist.json"), os.path.join(tmp_dir, "broken.json"))
+            os.symlink(os.path.join(tmp_dir, "does_not_exist.yaml"), os.path.join(tmp_dir, "broken.yaml"))
+            report = Runner().run(root_folder=tmp_dir, runner_filter=RunnerFilter(framework=["openapi"]))
+
+        # the broken symlinks are skipped and the valid file is still scanned
+        self.assertGreater(len(baseline.failed_checks) + len(baseline.passed_checks), 0)
+        self.assertEqual(len(report.failed_checks), len(baseline.failed_checks))
+        self.assertEqual(len(report.passed_checks), len(baseline.passed_checks))
+        self.assertEqual(report.parsing_errors, [])
 
 
 if __name__ == "__main__":
