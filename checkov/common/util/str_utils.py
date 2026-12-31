@@ -3,7 +3,7 @@ import re
 from pathlib import PureWindowsPath
 
 seconds_per_unit = {"s": 1, "m": 60, "h": 3600, "d": 86400, "w": 604800}
-seconds_per_unit_regex = r"^\d+[smhdw]$"
+seconds_per_unit_regex = r"^\d+[smhdw]\Z"
 
 IS_WINDOWS = platform.system() == "Windows"
 
