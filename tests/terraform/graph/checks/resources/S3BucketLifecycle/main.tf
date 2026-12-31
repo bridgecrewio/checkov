@@ -7,7 +7,7 @@ resource "aws_s3_bucket_lifecycle_configuration" "pass" {
   bucket = aws_s3_bucket.pass.id
   rule {
     id     = ""
-    status = ""
+    status = "Enabled"
   }
 }
 
@@ -49,5 +49,45 @@ resource "aws_s3_bucket_lifecycle_configuration" "pass_count" {
     expiration {
       days = 90
     }
+  }
+}
+
+resource "aws_s3_bucket" "pass_mixed" {
+  bucket = "bucket_mixed"
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "pass_mixed" {
+  bucket = aws_s3_bucket.pass_mixed.id
+
+  rule {
+    id     = "disabled-rule"
+    status = "Disabled"
+  }
+
+  rule {
+    id     = "enabled-rule"
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket" "fail_disabled" {
+  bucket = "bucket_disabled"
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "fail_disabled" {
+  bucket = aws_s3_bucket.fail_disabled.id
+
+  rule {
+    id     = "disabled-rule"
+    status = "Disabled"
+  }
+}
+
+resource "aws_s3_bucket" "fail_v3_disabled" {
+  bucket = "bucket_v3_disabled"
+
+  lifecycle_rule {
+    id      = "disabled-rule"
+    enabled = false
   }
 }

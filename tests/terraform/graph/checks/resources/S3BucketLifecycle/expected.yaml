@@ -2,5 +2,17 @@ pass:
   - "aws_s3_bucket.pass"
   - "aws_s3_bucket.pass_v3"
   - "aws_s3_bucket.pass_count[0]"
+  - "aws_s3_bucket.pass_mixed"
 fail:
   - "aws_s3_bucket.fail"
+  - "aws_s3_bucket.fail_disabled"
+  - "aws_s3_bucket.fail_v3_disabled"
+
+
+
+
+
+
+
+
+
