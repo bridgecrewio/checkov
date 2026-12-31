@@ -43,13 +43,16 @@ def test_convert_to_seconds(input_str: str, expected: str) -> None:
         "4",
         "5ss",
         "6c",
+        "10|",
+        "10sJUNK",
+        "10s ",
+        "10s\n",
     ],
-    ids=["no char", "two chars", "wrong char"]
+    ids=["no char", "two chars", "wrong char", "pipe char", "trailing junk", "trailing space", "trailing newline"]
 )
 def test_convert_to_seconds_fails(input_str: str) -> None:
-    with pytest.raises(Exception) as a:
+    with pytest.raises(Exception, match="format error"):
         convert_to_seconds(input_str)
-        print(a)
 
 
 @pytest.mark.parametrize(
