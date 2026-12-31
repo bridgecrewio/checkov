@@ -7,7 +7,7 @@ resource "aws_cloudfront_distribution" "pass_1" {
     origin_id   = "failoverS3"
   
     custom_origin_config {
-      origin_ssl_protocols = ["TLSv1"]
+      origin_ssl_protocols = ["TLSv1.2"]
     }
     
   }
@@ -340,4 +340,80 @@ resource "aws_cloudfront_distribution" "fail_1" {
     cloudfront_default_certificate = true
   }
   web_acl_id = aws_wafv2_web_acl.example.arn
+}
+
+resource "aws_cloudfront_distribution" "fail_2" {
+  enabled = true
+
+  origin {
+  domain_name = "example.com"
+    origin_id   = "failoverS3"
+
+    custom_origin_config {
+      origin_ssl_protocols = ["TLSv1"]
+    }
+  }
+
+  default_cache_behavior {
+    allowed_methods        = ["GET", "HEAD"]
+    cached_methods         = ["GET", "HEAD"]
+    target_origin_id       = "failoverS3"
+    viewer_protocol_policy = "redirect-to-https"
+
+    forwarded_values {
+      query_string = false
+
+      cookies {
+        forward = "none"
+      }
+    }
+  }
+
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
+
+  viewer_certificate {
+    cloudfront_default_certificate = true
+  }
+}
+
+resource "aws_cloudfront_distribution" "fail_3" {
+  enabled = true
+
+  origin {
+    domain_name = "example.com"
+    origin_id   = "failoverS3"
+
+    custom_origin_config {
+      origin_ssl_protocols = ["TLSv1.1"]
+    }
+  }
+
+  default_cache_behavior {
+    allowed_methods        = ["GET", "HEAD"]
+    cached_methods         = ["GET", "HEAD"]
+    target_origin_id       = "failoverS3"
+    viewer_protocol_policy = "redirect-to-https"
+
+    forwarded_values {
+      query_string = false
+
+      cookies {
+        forward = "none"
+      }
+    }
+  }
+
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
+
+  viewer_certificate {
+    cloudfront_default_certificate = true
+  }
 }
