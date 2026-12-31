@@ -301,6 +301,24 @@ class TestRunnerValid(unittest.TestCase):
         assert len(report.skipped_checks) == 0
         assert len(report.parsing_errors) == 0
 
+    def test_runner_on_cosign_checks(self):
+        resources_dir = Path(__file__).parent / "resources/.github/workflows"
+        unsigned_file = str(resources_dir / "cosign_unsigned_build.yaml")
+        signed_file = str(resources_dir / "cosign_signed_build.yaml")
+        checks = ["CKV_GHA_5", "CKV_GHA_6"]
+
+        unsigned_report = Runner().run(
+            files=[unsigned_file], runner_filter=RunnerFilter(framework=["github_actions"], checks=checks)
+        )
+        signed_report = Runner().run(
+            files=[signed_file], runner_filter=RunnerFilter(framework=["github_actions"], checks=checks)
+        )
+
+        assert len(unsigned_report.failed_checks) == 2
+        assert len(unsigned_report.passed_checks) == 0
+        assert len(signed_report.failed_checks) == 0
+        assert len(signed_report.passed_checks) == 2
+
 
 if __name__ == "__main__":
     unittest.main()

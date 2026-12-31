@@ -1,0 +1,13 @@
+name: cosign-signed
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - run: docker build -t ghcr.io/example/app:latest .
+      - run: cosign sign ghcr.io/example/app:latest
+      - run: |
+          syft ghcr.io/example/app:latest -o spdx-json=sbom.json
+          cosign attest --predicate sbom.json --type spdx ghcr.io/example/app:latest

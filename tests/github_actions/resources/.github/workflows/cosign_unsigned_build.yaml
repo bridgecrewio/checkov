@@ -1,0 +1,16 @@
+name: cosign-unsigned
+on: push
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ghcr.io/example/app:latest
+  build-local:
+    runs-on: ubuntu-latest
+    steps:
+      - run: docker build -t ghcr.io/example/app:latest .
