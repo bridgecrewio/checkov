@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Any
 
 from checkov.common.models.enums import CheckResult
-from checkov.common.util.consts import START_LINE
 from checkov.github_actions.checks.base_github_action_check import BaseGithubActionsCheck
 from checkov.github_actions.common.artifact_build import buildcmds as buildcmds
 from checkov.github_actions.common.build_actions import buildactions as buildactions
@@ -27,8 +26,6 @@ class CosignSignSBOM(BaseGithubActionsCheck):
 
         build_found = False
         for jobname, jobdetail in conf.items():
-            if jobname == START_LINE:
-                return CheckResult.PASSED, conf
             if not isinstance(jobdetail, dict):
                 # This is not a valid job detail block, skip it
                 continue
