@@ -42,9 +42,10 @@ class RootContainers(BaseK8sRootContainerCheck):
             #                     if runAsUser passed, the check will pass (but don't want to pass one container if another fails)
             if results["pod"]["runAsNonRoot"] == "PASSED":
                 for cr in results["container"]:
-                    if cr["runAsNonRoot"] == "FAILED":
-                        if cr["runAsUser"] == "FAILED" or cr["runAsUser"] == "ABSENT":
-                            return CheckResult.FAILED
+                    if cr["runAsUser"] == "FAILED":
+                        return CheckResult.FAILED
+                    if cr["runAsNonRoot"] == "FAILED" and cr["runAsUser"] == "ABSENT":
+                        return CheckResult.FAILED
                 return CheckResult.PASSED
             elif results["pod"]["runAsUser"] == "PASSED":
                 # Pod runAsNonRoot == False (or absent) ; Pod runAsUser > 0 (PASSED)
