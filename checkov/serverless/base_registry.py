@@ -39,12 +39,6 @@ class ServerlessRegistry(BaseCheckRegistry):
 
             if runner_filter.should_run_check(check, report_type=CheckType.SERVERLESS):
                 self.logger.debug(f"Running check: {check.name} on file {scanned_file}")
-                result = check.run(
-                    scanned_file=scanned_file,
-                    entity_configuration=entity_configuration,
-                    entity_name=entity_type,
-                    entity_type=entity_type,
-                    skip_info=skip_info,
-                )
+                result = self.run_check(check, entity_configuration, entity_type, entity_type, scanned_file, skip_info)
                 results[check] = result
         return results
