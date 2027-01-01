@@ -15,22 +15,8 @@ definition:
         - "aws_cloudfront_distribution"
       attribute: "origin.*.custom_origin_config"
       operator: "not_exists"
-    - and:
-      - cond_type: "attribute"
-        resource_types:
-          - "aws_cloudfront_distribution"
-        attribute: origin[?(@.custom_origin_config.origin_protocol_policy != 'https-only')].domain_name
-        operator: "jsonpath_not_contains"
-        value: ".mediastore."
-      - cond_type: "attribute"
-        resource_types:
-          - "aws_cloudfront_distribution"
-        attribute: origin[?(@.custom_origin_config.origin_protocol_policy != 'https-only')].domain_name
-        operator: "jsonpath_not_contains"
-        value: ".mediapackage."
-      - cond_type: "attribute"
-        resource_types:
-          - "aws_cloudfront_distribution"
-        attribute: origin[?(@.custom_origin_config.origin_protocol_policy != 'https-only')].domain_name
-        operator: "jsonpath_not_contains"
-        value: ".elb."
+    - cond_type: "attribute"
+      resource_types:
+        - "aws_cloudfront_distribution"
+      attribute: origin[?(@.custom_origin_config.origin_protocol_policy != 'https-only')].custom_origin_config.origin_protocol_policy
+      operator: "jsonpath_not_exists"
