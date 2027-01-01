@@ -8,7 +8,7 @@ resource "aws_opensearch_domain" "os_pass1" {
 
   advanced_security_options {
     enabled                        = true
-    anonymous_auth_enabled         = true
+    anonymous_auth_enabled         = false
     internal_user_database_enabled = false
     master_user_options {
       master_user_name     = "example"
@@ -82,7 +82,6 @@ resource "aws_opensearch_domain" "os_pass" {
 
   advanced_security_options {
     enabled                        = true
-    anonymous_auth_enabled         = true
     internal_user_database_enabled = true
     master_user_options {
       master_user_name     = "example"
@@ -155,7 +154,7 @@ resource "aws_elasticsearch_domain" "es_fail_2" {
   }
 }
 
-resource "aws_elasticsearch_domain" "es_pass" {
+resource "aws_elasticsearch_domain" "es_fail_3" {
   domain_name           = "example"
   elasticsearch_version = "7.10"
 
@@ -165,7 +164,7 @@ resource "aws_elasticsearch_domain" "es_pass" {
 
   advanced_security_options {
     enabled                        = false
-    anonymous_auth_enabled         = true
+    anonymous_auth_enabled         = false
     internal_user_database_enabled = true
     master_user_options {
       master_user_name     = "example"
@@ -175,5 +174,35 @@ resource "aws_elasticsearch_domain" "es_pass" {
 
   tags = {
     Domain = "TestDomain"
+  }
+}
+
+resource "aws_opensearch_domain" "os_fail_anon" {
+  domain_name    = "ggkitty"
+  engine_version = "Elasticsearch_7.1"
+
+  advanced_security_options {
+    enabled                        = true
+    anonymous_auth_enabled         = true
+    internal_user_database_enabled = true
+    master_user_options {
+      master_user_name     = "example"
+      master_user_password = "Barbarbarbar1!"
+    }
+  }
+}
+
+resource "aws_elasticsearch_domain" "es_pass" {
+  domain_name           = "example"
+  elasticsearch_version = "7.10"
+
+  advanced_security_options {
+    enabled                        = true
+    anonymous_auth_enabled         = false
+    internal_user_database_enabled = true
+    master_user_options {
+      master_user_name     = "example"
+      master_user_password = "Barbarbarbar1!"
+    }
   }
 }
