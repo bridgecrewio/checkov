@@ -36,15 +36,16 @@ class RootContainers(BaseK8sRootContainerCheck):
 
             # Evaluate pass / fail
             # Container values override Pod values
-            # Pod runAsNonRoot == True, plus no override at container spec   (PASSED)
-            # Pod runAsNonRoot == True, but container runAsNonRoot == False
-            #                     If runAsUser failed or absent (FAILED)
+            # Pod runAsNonRoot == True, but container runAsUser failed (FAILED)
+            # Pod runAsNonRoot == True, container runAsNonRoot == False
+            #                     If runAsUser absent (FAILED)
             #                     if runAsUser passed, the check will pass (but don't want to pass one container if another fails)
             if results["pod"]["runAsNonRoot"] == "PASSED":
                 for cr in results["container"]:
-                    if cr["runAsNonRoot"] == "FAILED":
-                        if cr["runAsUser"] == "FAILED" or cr["runAsUser"] == "ABSENT":
-                            return CheckResult.FAILED
+                    if cr["runAsUser"] == "FAILED":
+                        return CheckResult.FAILED
+                    if cr["runAsNonRoot"] == "FAILED" and cr["runAsUser"] == "ABSENT":
+                        return CheckResult.FAILED
                 return CheckResult.PASSED
             elif results["pod"]["runAsUser"] == "PASSED":
                 # Pod runAsNonRoot == False (or absent) ; Pod runAsUser > 0 (PASSED)
@@ -55,11 +56,12 @@ class RootContainers(BaseK8sRootContainerCheck):
                 return CheckResult.PASSED
             else:
                 # Pod runAsNonRoot and runAsUser failed or absent
-                #   If container runAsNonRoot true (PASSED)
+                #   If container runAsUser failed (FAILED)
+                #   If container runAsNonRoot true, and runAsUser passed or absent (PASSED)
                 #   If container runAsNonRoot failed or absent, but runAsUser passed (PASSED)
-                #   If container runAsNonRoot failed or absent, but runAsUser failed/absent (FAILED)
                 for cr in results["container"]:
-
+                    if cr["runAsUser"] == "FAILED":
+                        return CheckResult.FAILED
                     if cr["runAsNonRoot"] == "PASSED":
                         continue
                     if cr["runAsNonRoot"] == "FAILED" or cr["runAsNonRoot"] == "ABSENT":
