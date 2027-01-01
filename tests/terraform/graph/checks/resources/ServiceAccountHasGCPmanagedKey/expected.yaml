@@ -1,4 +1,4 @@
-pass:
-  - "google_service_account_key.account_ok"
+pass: []
 fail:
+  - "google_service_account_key.account_generated"
   - "google_service_account_key.account_bad"

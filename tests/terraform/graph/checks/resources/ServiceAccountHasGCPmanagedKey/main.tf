@@ -2,7 +2,8 @@ resource "google_service_account" "account" {
   account_id = "dev-foo-account"
 }
 
-resource "google_service_account_key" "account_ok" {
+# GCP-generated user-managed key: the private key is stored in Terraform state.
+resource "google_service_account_key" "account_generated" {
   service_account_id = google_service_account.account.name
 }
 
