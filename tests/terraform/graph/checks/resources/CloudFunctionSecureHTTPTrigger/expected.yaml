@@ -2,6 +2,12 @@ pass:
   - "google_cloudfunctions_function.pass"
   - "google_cloudfunctions_function.pass_1"
   - "google_cloudfunctions_function.pass_2"
+  - "google_cloudfunctions_function.pass_private_invoker"
+  - "google_cloudfunctions2_function.pass_internal"
 fail:
   - "google_cloudfunctions_function.fail_1"
   - "google_cloudfunctions_function.fail_2"
+  - "google_cloudfunctions_function.fail_public_invoker"
+  - "google_cloudfunctions2_function.fail_allow_all"
+  - "google_cloudfunctions2_function.fail_default_ingress"
+  - "google_cloudfunctions2_function.fail_public_invoker"
