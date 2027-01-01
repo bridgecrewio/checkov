@@ -35,4 +35,13 @@ definition:
           operator: "length_greater_than"
           value: "0"
 
+        # "Log" (the Azure and provider default when omitted) only logs
+        # out-of-policy SAS requests and still allows them. Only "Block"
+        # denies them, so the expiration policy is not enforced without it.
+        - cond_type: "attribute"
+          resource_types: "azurerm_storage_account"
+          attribute: "sas_policy.expiration_action"
+          operator: "equals_ignore_case"
+          value: "Block"
+
 
