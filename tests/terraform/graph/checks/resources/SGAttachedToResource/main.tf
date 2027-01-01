@@ -1146,3 +1146,33 @@ resource "aws_transfer_server" "pass_transfer_server" {
     security_group_ids     = [aws_security_group.pass_transfer_server.id]
   }
 }
+
+# RDS Proxy
+
+resource "aws_security_group" "pass_proxy" {}
+resource "aws_security_group" "pass_proxy_and_tag" {}
+resource "aws_security_group" "fail_proxy_tag" {}
+resource "aws_security_group" "fail_proxy_reverse" {
+  tags = { Proxy = aws_db_proxy.example.name }
+}
+
+resource "aws_db_proxy" "example" {
+  name           = "example"
+  engine_family  = "POSTGRESQL"
+  role_arn       = var.proxy_role_arn
+  vpc_subnet_ids = ["subnet-0123456789abcdef0", "subnet-0123456789abcdef1"]
+  vpc_security_group_ids = [
+    aws_security_group.pass_proxy.id,
+    aws_security_group.pass_proxy_and_tag.id,
+  ]
+
+  tags = {
+    Attached = aws_security_group.pass_proxy_and_tag.name
+    Other    = aws_security_group.fail_proxy_tag.name
+  }
+
+  auth {
+    auth_scheme = "SECRETS"
+    secret_arn  = var.proxy_secret_arn
+  }
+}

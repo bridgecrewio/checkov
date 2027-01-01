@@ -21,6 +21,7 @@ definition:
         - aws_codestarconnections_host
         - aws_dax_cluster
         - aws_db_instance
+        - aws_db_proxy
         - aws_dms_replication_instance
         - aws_dms_replication_config
         - aws_docdb_cluster
@@ -78,6 +79,8 @@ definition:
         - aws_vpclattice_resource_gateway
         - aws_spot_instance_request
         - aws_msk_vpc_connection
+      connection_labels:
+        aws_db_proxy: vpc_security_group_ids
       operator: exists
       attribute: networking
       cond_type: connection

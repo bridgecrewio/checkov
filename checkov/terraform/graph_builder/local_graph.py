@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import List, Optional, Union, Any, Dict, TypedDict, cast
 
 import checkov.terraform.graph_builder.foreach.consts
-from checkov.common.graph.graph_builder import Edge
+from checkov.common.graph.graph_builder import CROSS_VARIABLE_EDGE_PREFIX, Edge
 from checkov.common.graph.graph_builder import reserved_attribute_names
 from checkov.common.graph.graph_builder.graph_components.attribute_names import CustomAttributes
 from checkov.common.graph.graph_builder.local_graph import LocalGraph
@@ -40,7 +40,6 @@ from checkov.terraform.graph_builder.variable_rendering.renderer import Terrafor
 from checkov.common.util.consts import RESOLVED_MODULE_ENTRY_NAME
 
 MODULE_RESERVED_ATTRIBUTES = ("source", "version")
-CROSS_VARIABLE_EDGE_PREFIX = '[cross-variable] '
 S3_BUCKET_RESOURCE_NAME = "aws_s3_bucket"
 S3_BUCKET_REFERENCE_ATTRIBUTE = "bucket"
 

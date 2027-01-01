@@ -230,6 +230,7 @@ definition:
 | `cond_type` | string | Must be `connection` |
 | `resource_types` |   | Use either `all` or `[included resource type from list]` |
 | `connected_resource_types` | collection of strings | Use either `all` or `[included resource type from list]` |
+| `connection_labels` | optional mapping | Require a reference from a connected resource through a specific attribute. For example, `{aws_db_proxy: vpc_security_group_ids}` excludes tags and reverse references. Unlisted types still match in either direction. |
 | `operator` | string | `exists`/`not exists` |
 
 ## Filters

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import itertools
 import logging
-from typing import List, Optional, Dict, Any, Tuple
+from typing import Iterable, List, Optional, Dict, Any, Tuple
 
 from rustworkx import PyDiGraph
 
@@ -16,7 +16,7 @@ except ImportError:
 
 from checkov.common.graph.checks_infra.enums import Operators
 from checkov.common.checks_infra.solvers.connections_solvers.base_connection_solver import BaseConnectionSolver
-from checkov.common.graph.graph_builder import CustomAttributes
+from checkov.common.graph.graph_builder import CROSS_VARIABLE_EDGE_PREFIX, CustomAttributes
 from checkov.common.typing import LibraryGraph, _RustworkxGraph
 from checkov.terraform.graph_builder.graph_components.block_types import BlockType
 
@@ -37,6 +37,53 @@ class ConnectionExistsSolver(BaseConnectionSolver):
             vertices_under_resource_types,
             vertices_under_connected_resources_types,
         )
+
+        self.connection_labels: dict[str, str] = {}
+
+    def _matches_edge(self, source: dict[str, Any], target: dict[str, Any], edge: dict[str, Any]) -> bool:
+        # A constrained resource must originate the reference, not merely be mentioned by its peer.
+        if target.get(CustomAttributes.RESOURCE_TYPE) in self.connection_labels:
+            return False
+        required = self.connection_labels.get(source[CustomAttributes.RESOURCE_TYPE])
+        if required is None:
+            return True
+        return self._has_label(edge, required)
+
+    def _has_label(self, edge: dict[str, Any], required: str) -> bool:
+        return any(self._matches_label(label, required) for label in edge.get("labels", (edge.get("label"),)))
+
+    @staticmethod
+    def _matches_label(label: str | None, required: str) -> bool:
+        if not isinstance(label, str) or not label.startswith(CROSS_VARIABLE_EDGE_PREFIX):
+            return label == required
+        # Rendered list references can include an index, e.g. [cross-variable] security_groups.0.
+        path = label.removeprefix(CROSS_VARIABLE_EDGE_PREFIX)
+        return path == required or (path.startswith(required + ".") and path[len(required) + 1:].isdigit())
+
+    def _check_output(
+        self,
+        origin: dict[str, Any],
+        destinations: Iterable[tuple[dict[str, Any], dict[str, Any]]],
+        passed: list[dict[str, Any]],
+    ) -> None:
+        origin_type = origin.get(CustomAttributes.RESOURCE_TYPE)
+        required = self.connection_labels.get(origin_type or "")
+        for destination, edge in destinations:
+            destination_type = destination.get(CustomAttributes.RESOURCE_TYPE)
+            if required:
+                # An indexed output still has edges to every element. Only count
+                # resources whose references survived rendering the selected value.
+                reference = destination.get(CustomAttributes.ID)
+                if not reference or f"{reference}." not in str(origin.get(required)):
+                    continue
+                if not self._has_label(edge, "value"):
+                    continue
+            if destination_type not in self.connection_labels and self.is_associated_edge(origin_type, destination_type):
+                passed.extend([origin, destination])
+            # Preserve the first-neighbor behavior for existing checks. A constrained
+            # reference can consume a list of IDs from a single module output.
+            if not required:
+                break
 
     def get_operation(
         self, graph_connector: LibraryGraph
@@ -104,6 +151,10 @@ class ConnectionExistsSolver(BaseConnectionSolver):
                 continue
 
             destination_attributes = graph_connector.nodes(data=True)[v]
+            if self.connection_labels and not self._matches_edge(
+                origin_attributes, destination_attributes, graph_connector[u][v]
+            ):
+                continue
             if destination_attributes in opposite_vertices:
                 self.populate_checks_results(
                     origin_attributes=origin_attributes,
@@ -118,17 +169,11 @@ class ConnectionExistsSolver(BaseConnectionSolver):
                 print(1)
             destination_block_type = destination_attributes.get(CustomAttributes.BLOCK_TYPE)
             if destination_block_type == BlockType.OUTPUT:
-                try:
-                    output_edges = graph_connector.edges(v, data=True)
-                    _, output_destination, _ = next(iter(output_edges))
-                    output_destination = graph_connector.nodes(data=True)[output_destination]
-                    output_destination_type = output_destination.get(CustomAttributes.RESOURCE_TYPE)
-                    if self.is_associated_edge(
-                        origin_attributes.get(CustomAttributes.RESOURCE_TYPE), output_destination_type
-                    ):
-                        passed.extend([origin_attributes, output_destination])
-                except StopIteration:
-                    continue
+                self._check_output(
+                    origin_attributes,
+                    ((graph_connector.nodes[w], data) for _, w, data in graph_connector.edges(v, data=True)),
+                    passed,
+                )
 
     def get_rustworkx_operation(
         self,
@@ -137,8 +182,7 @@ class ConnectionExistsSolver(BaseConnectionSolver):
         failed: list[dict[str, Any]],
         unknown: list[dict[str, Any]],
     ) -> None:
-        for edge in graph_connector.edge_list():
-            u, v = edge
+        for u, v, edge in graph_connector.weighted_edge_list():
             origin_attributes = graph_connector.nodes()[u][1]
             opposite_vertices = None
             if origin_attributes in self.vertices_under_resource_types:
@@ -149,6 +193,8 @@ class ConnectionExistsSolver(BaseConnectionSolver):
                 continue
 
             destination_attributes = graph_connector.nodes()[v][1]
+            if self.connection_labels and not self._matches_edge(origin_attributes, destination_attributes, edge):
+                continue
             if destination_attributes in opposite_vertices:
                 self.populate_checks_results(
                     origin_attributes=origin_attributes,
@@ -162,16 +208,9 @@ class ConnectionExistsSolver(BaseConnectionSolver):
 
             destination_block_type = destination_attributes.get(CustomAttributes.BLOCK_TYPE)
             if destination_block_type == BlockType.OUTPUT:
-                try:
-                    output_edges = graph_connector.adj_direction(
-                        v, False
-                    )  # True means inbound edges and False means outbound edges
-                    output_destination_index = next(iter(output_edges))
-                    output_destination = graph_connector.nodes()[output_destination_index][1]
-                    output_destination_type = output_destination.get(CustomAttributes.RESOURCE_TYPE)
-                    if self.is_associated_edge(
-                        origin_attributes.get(CustomAttributes.RESOURCE_TYPE), output_destination_type
-                    ):
-                        passed.extend([origin_attributes, output_destination])
-                except StopIteration:
-                    continue
+                # adj_direction collapses parallel edges, including value and depends_on.
+                if origin_attributes.get(CustomAttributes.RESOURCE_TYPE) in self.connection_labels:
+                    outputs: Iterable[tuple[int, dict[str, Any]]] = ((w, data) for _, w, data in graph_connector.out_edges(v))
+                else:
+                    outputs = iter(graph_connector.adj_direction(v, False).items())
+                self._check_output(origin_attributes, ((graph_connector[w][1], data) for w, data in outputs), passed)

@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 import yaml
 from _pytest.logging import LogCaptureFixture
 
@@ -91,3 +92,15 @@ def test_parse_taggable_resource_list():
     providers = ["azure"]
     check = parser._parse_raw_check(raw_check, [], providers)
     assert check.resource_types == raw_resources_types.get("azure_taggable")
+
+
+def test_invalid_connection_labels():
+    condition = {
+        "cond_type": "connection",
+        "operator": "exists",
+        "resource_types": ["aws_security_group"],
+        "connected_resource_types": ["aws_db_proxy"],
+    }
+    for labels in (None, ["tags"], {"aws_db_proxy": 1}, {"unknown": "tags"}, {"aws_db_proxy": ""}):
+        with pytest.raises(ValueError, match="connection_labels"):
+            GraphCheckParser().parse_raw_check({"definition": {**condition, "connection_labels": labels}})

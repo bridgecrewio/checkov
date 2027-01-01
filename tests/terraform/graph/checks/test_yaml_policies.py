@@ -655,3 +655,45 @@ def load_yaml_data(source_file_name: str, dir_path: str) -> dict[str, Any] | Non
         expected_data = yaml.safe_load(f)
 
     return json.loads(json.dumps(expected_data))
+
+
+def test_proxy_security_group_references(tmp_path: Path) -> None:
+    module = tmp_path / "groups"
+    module.mkdir()
+    (module / "main.tf").write_text("""
+resource "aws_security_group" "first" {}
+resource "aws_security_group" "second" {}
+resource "aws_security_group" "dependency" {}
+output "ids" {
+  value = [aws_security_group.first.id, aws_security_group.second.id]
+  depends_on = [aws_security_group.dependency, aws_security_group.first]
+}
+""")
+    template = """
+module "groups" { source = "./groups" }
+resource "aws_security_group" "local" {}
+locals { sg_id = aws_security_group.local.id }
+resource "aws_db_proxy" "example" {
+  vpc_security_group_ids = concat(module.groups.ids, [local.sg_id])
+  tags = { Groups = join(",", module.groups.ids), Group = local.sg_id }
+}
+"""
+    main = tmp_path / "main.tf"
+    main.write_text(template)
+    attached = {"module.groups.aws_security_group.first", "module.groups.aws_security_group.second",
+                "aws_security_group.local"}
+    dependency = {"module.groups.aws_security_group.dependency"}
+    report = get_policy_results(str(tmp_path), ["CKV2_AWS_5"])
+    assert {record.resource for record in report.passed_checks} == attached
+    assert {record.resource for record in report.failed_checks} == dependency
+
+    main.write_text(template.replace("concat(module.groups.ids, [local.sg_id])", "[module.groups.ids[1]]"))
+    report = get_policy_results(str(tmp_path), ["CKV2_AWS_5"])
+    selected = {"module.groups.aws_security_group.second"}
+    assert {record.resource for record in report.passed_checks} == selected
+    assert {record.resource for record in report.failed_checks} == (attached - selected) | dependency
+
+    main.write_text(template.replace("concat(module.groups.ids, [local.sg_id])", "var.unresolved_ids"))
+    report = get_policy_results(str(tmp_path), ["CKV2_AWS_5"])
+    assert not report.passed_checks
+    assert {record.resource for record in report.failed_checks} == attached | dependency

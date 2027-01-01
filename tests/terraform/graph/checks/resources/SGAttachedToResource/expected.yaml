@@ -50,5 +50,9 @@ pass:
   - "aws_security_group.pass_transfer_server"
   - "aws_security_group.pass_vpc_endpoint"
   - "aws_security_group.pass_vpclattice"
+  - "aws_security_group.pass_proxy"
+  - "aws_security_group.pass_proxy_and_tag"
 fail:
   - "aws_security_group.fail"
+  - "aws_security_group.fail_proxy_tag"
+  - "aws_security_group.fail_proxy_reverse"
