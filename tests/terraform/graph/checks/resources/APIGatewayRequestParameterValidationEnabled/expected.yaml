@@ -1,4 +1,8 @@
 pass:
   - "aws_api_gateway_method.pass"
+  - "aws_api_gateway_method.pass_body"
+  - "aws_api_gateway_method.pass_parameters"
 fail:
   - "aws_api_gateway_method.fail"
+  - "aws_api_gateway_method.fail_empty_validator"
+  - "aws_api_gateway_method.fail_default_validator"
