@@ -61,3 +61,97 @@ definition:
               value: "allUsers"
               resource_types:
                 - google_storage_bucket_iam_binding
+    - or:
+        - cond_type: connection
+          operator: not_exists
+          resource_types:
+            - google_container_registry
+          connected_resource_types:
+            - google_storage_bucket_iam_policy
+        - and:
+            - cond_type: connection
+              operator: exists
+              resource_types:
+                - google_container_registry
+              connected_resource_types:
+                - google_storage_bucket_iam_policy
+            - cond_type: attribute
+              attribute: "policy_data[*].bindings[*].members[*]"
+              operator: jsonpath_not_equals
+              value: "allAuthenticatedUsers"
+              resource_types:
+                - google_storage_bucket_iam_policy
+            - cond_type: attribute
+              attribute: "policy_data[*].bindings[*].members[*]"
+              operator: jsonpath_not_equals
+              value: "allUsers"
+              resource_types:
+                - google_storage_bucket_iam_policy
+    - or:
+        - cond_type: connection
+          operator: not_exists
+          resource_types:
+            - google_container_registry
+          connected_resource_types:
+            - google_storage_bucket_acl
+        - and:
+            - cond_type: connection
+              operator: exists
+              resource_types:
+                - google_container_registry
+              connected_resource_types:
+                - google_storage_bucket_acl
+            - cond_type: attribute
+              attribute: predefined_acl
+              operator: not_equals
+              value: "publicRead"
+              resource_types:
+                - google_storage_bucket_acl
+            - cond_type: attribute
+              attribute: predefined_acl
+              operator: not_equals
+              value: "publicReadWrite"
+              resource_types:
+                - google_storage_bucket_acl
+            - cond_type: attribute
+              attribute: predefined_acl
+              operator: not_equals
+              value: "authenticatedRead"
+              resource_types:
+                - google_storage_bucket_acl
+            - cond_type: attribute
+              attribute: role_entity
+              operator: not_contains
+              value: "READER:allUsers"
+              resource_types:
+                - google_storage_bucket_acl
+            - cond_type: attribute
+              attribute: role_entity
+              operator: not_contains
+              value: "WRITER:allUsers"
+              resource_types:
+                - google_storage_bucket_acl
+            - cond_type: attribute
+              attribute: role_entity
+              operator: not_contains
+              value: "OWNER:allUsers"
+              resource_types:
+                - google_storage_bucket_acl
+            - cond_type: attribute
+              attribute: role_entity
+              operator: not_contains
+              value: "READER:allAuthenticatedUsers"
+              resource_types:
+                - google_storage_bucket_acl
+            - cond_type: attribute
+              attribute: role_entity
+              operator: not_contains
+              value: "WRITER:allAuthenticatedUsers"
+              resource_types:
+                - google_storage_bucket_acl
+            - cond_type: attribute
+              attribute: role_entity
+              operator: not_contains
+              value: "OWNER:allAuthenticatedUsers"
+              resource_types:
+                - google_storage_bucket_acl
