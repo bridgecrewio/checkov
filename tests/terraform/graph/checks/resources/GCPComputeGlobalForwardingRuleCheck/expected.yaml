@@ -1,6 +1,9 @@
 pass:
   - "google_compute_global_forwarding_rule.pass_nothttp"
   - "google_compute_global_forwarding_rule.pass_not_external"
+  - "google_compute_global_forwarding_rule.pass_https_external_managed"
 fail:
   - "google_compute_global_forwarding_rule.fail"
   - "google_compute_global_forwarding_rule.fail_missing_lbscheme"
+  - "google_compute_global_forwarding_rule.default"
+  - "google_compute_global_forwarding_rule.fail_external_managed"
