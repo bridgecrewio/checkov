@@ -1,5 +1,9 @@
 pass:
   - "aws_sagemaker_notebook_instance.pass1"
   - "aws_sagemaker_notebook_instance.pass2"
+  - "aws_sagemaker_notebook_instance.pass_role_policy"
 fail:
   - "aws_sagemaker_notebook_instance.fail1"
+  - "aws_sagemaker_notebook_instance.fail_role_policy"
+  - "aws_sagemaker_notebook_instance.fail_attachment"
+  - "aws_sagemaker_notebook_instance.fail_inline"
