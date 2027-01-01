@@ -56,3 +56,44 @@ Resources:
       DBParameterGroupName:
         Ref: "PostgresFailParamMissing"
       ApplyImmediately: true
+  BarePostgres14Instance:
+    Type: "AWS::RDS::DBInstance"
+    Properties:
+      Engine: "postgres"
+      EngineVersion: "14.11"
+      DBInstanceClass: "db.t3.micro"
+      MasterUsername: "admin"
+  BarePostgres16Instance:
+    Type: "AWS::RDS::DBInstance"
+    Properties:
+      Engine: "postgres"
+      EngineVersion: "16.4"
+      DBInstanceClass: "db.t3.micro"
+      MasterUsername: "admin"
+  DefaultParamMysqlInstance:
+    Type: "AWS::RDS::DBInstance"
+    Properties:
+      Engine: "mysql"
+      DBInstanceClass: "db.t3.micro"
+      MasterUsername: "admin"
+      DBParameterGroupName: "default.mysql8.0"
+  ExternalParamMysqlInstance:
+    Type: "AWS::RDS::DBInstance"
+    Properties:
+      Engine: "mysql"
+      DBInstanceClass: "db.t3.micro"
+      MasterUsername: "admin"
+      DBParameterGroupName: "my-external-pg"
+  BareMariadb114Instance:
+    Type: "AWS::RDS::DBInstance"
+    Properties:
+      Engine: "mariadb"
+      EngineVersion: "11.4.5"
+      DBInstanceClass: "db.t3.micro"
+      MasterUsername: "admin"
+  BareOracleInstance:
+    Type: "AWS::RDS::DBInstance"
+    Properties:
+      Engine: "oracle-ee"
+      DBInstanceClass: "db.t3.micro"
+      MasterUsername: "admin"

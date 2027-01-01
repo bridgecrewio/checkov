@@ -10,12 +10,65 @@ definition:
         - "AWS::RDS::DBInstance"
       operator: within
     - or:
-      - cond_type: "connection"
-        resource_types:
-          - "AWS::RDS::DBInstance"
-        connected_resource_types:
-          - "AWS::RDS::DBParameterGroup"
-        operator: "not_exists"
+      # No parameter group in the graph. This only passes when encryption in
+      # transit is not in question: an engine this check does not enforce, a
+      # non-default parameter group defined outside the graph (its parameters
+      # cannot be verified here), or an engine version that forces SSL by
+      # default (PostgreSQL 15+, MariaDB 11.8+). An enforced engine with no
+      # parameter group, or with an uneditable default.* group, does not
+      # force SSL/TLS and must fail.
+      - and:
+        - cond_type: "connection"
+          resource_types:
+            - "AWS::RDS::DBInstance"
+          connected_resource_types:
+            - "AWS::RDS::DBParameterGroup"
+          operator: "not_exists"
+        - or:
+          - cond_type: "attribute"
+            resource_types:
+              - "AWS::RDS::DBInstance"
+            attribute: "Engine"
+            operator: "not_regex_match"
+            value: "^(postgres|mysql|mariadb|sqlserver|db2)"
+          - and:
+            - cond_type: "attribute"
+              resource_types:
+                - "AWS::RDS::DBInstance"
+              attribute: "DBParameterGroupName"
+              operator: "exists"
+            - cond_type: "attribute"
+              resource_types:
+                - "AWS::RDS::DBInstance"
+              attribute: "DBParameterGroupName"
+              operator: "not_regex_match"
+              value: "^default\\."
+          - and:
+            - cond_type: "attribute"
+              resource_types:
+                - "AWS::RDS::DBInstance"
+              attribute: "Engine"
+              operator: "regex_match"
+              value: "^postgres"
+            - cond_type: "attribute"
+              resource_types:
+                - "AWS::RDS::DBInstance"
+              attribute: "EngineVersion"
+              operator: "regex_match"
+              value: "^(1[5-9]|[2-9][0-9])"
+          - and:
+            - cond_type: "attribute"
+              resource_types:
+                - "AWS::RDS::DBInstance"
+              attribute: "Engine"
+              operator: "regex_match"
+              value: "^mariadb"
+            - cond_type: "attribute"
+              resource_types:
+                - "AWS::RDS::DBInstance"
+              attribute: "EngineVersion"
+              operator: "regex_match"
+              value: "^(11\\.(8|9|[1-9][0-9])|1[2-9]|[2-9][0-9])"
       - and:
         - cond_type: "connection"
           resource_types:
