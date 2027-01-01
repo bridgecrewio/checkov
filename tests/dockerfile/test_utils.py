@@ -12,6 +12,12 @@ VALID_DOCKERFILE_NAMES = [
     "Dockerfile.Product1",
     "dev.Dockerfile",
     "team1.product.dockerfile",
+    "Containerfile",
+    "containerfile",
+    "Containerfile.prod",
+    "Containerfile.Product1",
+    "dev.Containerfile",
+    "team1.product.containerfile",
 ]
 INVALID_DOCKERFILE_NAMES = [
     "package.json",
@@ -25,6 +31,16 @@ INVALID_DOCKERFILE_NAMES = [
     "Dockerfile.env.dockerignore",
     "Dockerfile.env.Dockerignore",
     "dockerfile.dockerignore",
+    "containerfil",
+    "containerfilee",
+    ".containerfile",
+    "dcontainerfile",
+    "ontainerfile",
+    "container-file",
+    "containerfile1",
+    "Containerfile.env.containerignore",
+    "Containerfile.env.Containerignore",
+    "containerfile.containerignore",
 ]
 
 
