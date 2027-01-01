@@ -12,14 +12,14 @@ class EncryptionResult:
 
 class GraphResourcesEncryptionManager():
     def __init__(self) -> None:
-        self._encription_by_resource_type: Dict[str, Any] = {}
+        self._encryption_by_resource_type: Dict[str, Any] = {}
 
-    def set_encription_by_resource_type(self, encription_by_resource_type: Dict[str, Any]) -> None:
-        self._encription_by_resource_type = encription_by_resource_type
+    def set_encryption_by_resource_type(self, encryption_by_resource_type: Dict[str, Any]) -> None:
+        self._encryption_by_resource_type = encryption_by_resource_type
 
     def get_encryption_result(self, vertex: Block) -> Optional[EncryptionResult]:
         resource_type = vertex.id.split(".")[0]
-        encryption_conf = self._encription_by_resource_type.get(resource_type)
+        encryption_conf = self._encryption_by_resource_type.get(resource_type)
         if not encryption_conf:
             return None
         attributes = vertex.get_attribute_dict()
