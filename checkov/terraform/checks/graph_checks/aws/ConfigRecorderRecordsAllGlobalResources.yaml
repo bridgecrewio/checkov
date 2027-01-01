@@ -3,9 +3,33 @@ metadata:
   name: "Ensure AWS Config must record all possible resources"
   category: "LOGGING"
 definition:
-  cond_type: attribute
-  resource_types:
-    - aws_config_configuration_recorder
-  attribute: recording_group.include_global_resource_types
-  operator: equals
-  value: "true"
+  and:
+    - cond_type: attribute
+      resource_types:
+        - aws_config_configuration_recorder
+      attribute: recording_group.include_global_resource_types
+      operator: equals
+      value: "true"
+    # Recording global types is not recording everything: a recorder with
+    # all_supported = false only records its listed resource_types. An
+    # absent all_supported keeps passing, since the provider defaults it
+    # to true.
+    - or:
+        - cond_type: attribute
+          resource_types:
+            - aws_config_configuration_recorder
+          attribute: recording_group.all_supported
+          operator: equals
+          value: "true"
+        - cond_type: attribute
+          resource_types:
+            - aws_config_configuration_recorder
+          attribute: recording_group.all_supported
+          operator: not_exists
+    # An explicit resource_types list is a narrow recording group even if
+    # all_supported is omitted or unresolved.
+    - cond_type: attribute
+      resource_types:
+        - aws_config_configuration_recorder
+      attribute: recording_group.resource_types
+      operator: not_exists
