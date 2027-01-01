@@ -34,3 +34,9 @@ definition:
               connected_resource_types:
                 - azurerm_mssql_server
               operator: exists
+            - cond_type: attribute
+              resource_types:
+                - azurerm_mssql_server_extended_auditing_policy
+              attribute: enabled
+              operator: not_equals
+              value: false
