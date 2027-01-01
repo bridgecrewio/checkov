@@ -15,8 +15,8 @@ class TestRootContainersOverrides(unittest.TestCase):
         report = runner.run(root_folder=test_files_dir, runner_filter=RunnerFilter(checks=[check.id]))
         summary = report.get_summary()
 
-        self.assertEqual(summary['passed'], 2)
-        self.assertEqual(summary['failed'], 3)
+        self.assertEqual(summary['passed'], 3)
+        self.assertEqual(summary['failed'], 4)
         self.assertEqual(summary['skipped'], 0)
         self.assertEqual(summary['parsing_errors'], 0)
 
@@ -27,6 +27,7 @@ class TestRootContainersOverrides(unittest.TestCase):
                 "Pod.default.container-uid-zero",
                 "Pod.default.container-nonroot-true-uid-zero",
                 "Pod.default.container-nonroot-false",
+                "Pod.default.container-nonroot-true-uid-zero-no-pod-sc",
             },
         )
         passed_resources = {passed.resource for passed in report.passed_checks}
@@ -35,6 +36,7 @@ class TestRootContainersOverrides(unittest.TestCase):
             {
                 "Pod.default.container-uid-nonzero",
                 "Pod.default.pod-nonroot-inherited",
+                "Pod.default.container-nonroot-true-uid-nonzero-no-pod-sc",
             },
         )
 
