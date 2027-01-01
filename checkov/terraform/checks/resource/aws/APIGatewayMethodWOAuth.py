@@ -72,7 +72,10 @@ class APIGatewayMethodWOAuth(BaseResourceCheck):
             return CheckResult.PASSED
 
         # Find connected `aws_api_gateway_rest_api` resources
-        rest_api_id = conf.get("rest_api_id")[0].rsplit('.', 1)[0]
+        rest_api_id_raw = (conf.get("rest_api_id") or [None])[0]
+        if not rest_api_id_raw:
+            return CheckResult.UNKNOWN
+        rest_api_id = rest_api_id_raw.rsplit('.', 1)[0]
         connected_rest_api_nodes = [g for g in self.graph.nodes() if g[1].get(CustomAttributes.ID) == rest_api_id]
         if connected_rest_api_nodes:
             connected_rest_api = connected_rest_api_nodes[0][1]
@@ -89,7 +92,7 @@ class APIGatewayMethodWOAuth(BaseResourceCheck):
                 connected_rest_api_policy_nodes = [
                     g2 for g2 in self.graph.nodes()
                     if g2[1].get(CustomAttributes.RESOURCE_TYPE) == "aws_api_gateway_rest_api_policy" and
-                    g2[1].get("rest_api_id").rsplit('.', 1)[0] == rest_api_id
+                    (g2[1].get("rest_api_id") or "").rsplit('.', 1)[0] == rest_api_id
                 ]
 
                 if connected_rest_api_policy_nodes:

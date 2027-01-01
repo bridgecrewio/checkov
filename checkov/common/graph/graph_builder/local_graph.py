@@ -97,8 +97,8 @@ class LocalGraph(Generic[_Block]):
             attribute_key, attribute_value, change_origin_id, previous_breadcrumbs, attribute_at_dest, transform_step
         )
 
-    def calculate_encryption_attribute(self, encription_by_resource_type: Dict[str, Any]) -> None:
-        self._graph_resource_encryption_manager.set_encription_by_resource_type(encription_by_resource_type)
+    def calculate_encryption_attribute(self, encryption_by_resource_type: Dict[str, Any]) -> None:
+        self._graph_resource_encryption_manager.set_encryption_by_resource_type(encryption_by_resource_type)
         for vertex_index in self.vertices_by_block_type.get(BlockType.RESOURCE, []):
             vertex = self.vertices[vertex_index]
             encryption_result = self._graph_resource_encryption_manager.get_encryption_result(vertex)
