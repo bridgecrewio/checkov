@@ -2,3 +2,5 @@ pass:
   - "aws_vpc.ok_vpc"
 fail:
   - "aws_vpc.not_ok_vpc"
+  - "aws_vpc.reject_only_vpc"
+  - "aws_vpc.accept_only_vpc"
