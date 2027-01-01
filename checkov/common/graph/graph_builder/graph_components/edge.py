@@ -1,5 +1,7 @@
 from typing import Any, Dict
 
+CROSS_VARIABLE_EDGE_PREFIX = '[cross-variable] '
+
 
 class Edge:
     __slots__ = ("dest", "label", "origin")

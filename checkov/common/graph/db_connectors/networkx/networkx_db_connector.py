@@ -31,17 +31,17 @@ class NetworkxConnector(DBConnector[nx.DiGraph]):
         self.graph = nx.DiGraph()
         vertices_attributes = [v.get_attribute_dict() for v in local_graph.vertices]
         vertices_to_add = [(attr[CustomAttributes.HASH], attr) for attr in vertices_attributes]
-        edges_to_add = [
-            (
-                vertices_attributes[e.origin][CustomAttributes.HASH],
-                vertices_attributes[e.dest][CustomAttributes.HASH],
-                {"label": e.label},
-            )
-            for e in local_graph.edges
-        ]
-
         self.graph.add_nodes_from(vertices_to_add)
-        self.graph.add_edges_from(edges_to_add)
+        for e in local_graph.edges:
+            src = vertices_attributes[e.origin][CustomAttributes.HASH]
+            dst = vertices_attributes[e.dest][CustomAttributes.HASH]
+            # DiGraph collapses parallel edges. Keep all labels without changing the last label.
+            previous = self.graph.get_edge_data(src, dst)
+            if previous is None:
+                self.graph.add_edge(src, dst, label=e.label)
+            else:
+                previous.setdefault("labels", [previous["label"]]).append(e.label)
+                previous["label"] = e.label
 
         return self.graph
 

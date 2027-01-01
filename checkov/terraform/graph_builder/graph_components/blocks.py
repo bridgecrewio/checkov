@@ -17,6 +17,7 @@ from checkov.terraform.modules.module_objects import TFModule
 class TerraformBlock(Block):
     __slots__ = (
         "module_connections",
+        "connection_targets",
         "source_module",
         "has_dynamic_block",
         "dynamic_attributes",
@@ -61,6 +62,7 @@ class TerraformBlock(Block):
         if attributes.get(RESOLVED_MODULE_ENTRY_NAME):
             del attributes[RESOLVED_MODULE_ENTRY_NAME]
         self.attributes = attributes
+        self.connection_targets: dict[str, list[str]] | None = None
         self.module_connections: Dict[str, List[int]] = {}
         self.source_module: Set[int] = set()
         self.has_dynamic_block = has_dynamic_block
@@ -124,6 +126,9 @@ class TerraformBlock(Block):
             # removed changed attributes if it was added previously for calculating hash.
             del base_attributes["changed_attributes"]
 
+        # Derived graph data must not change the block hash or appear in Terraform configuration.
+        if self.connection_targets is not None:
+            base_attributes[CustomAttributes.CONNECTION_TARGETS] = self.connection_targets
         return base_attributes
 
     def add_module_connection(self, attribute_key: str, vertex_id: int) -> None:

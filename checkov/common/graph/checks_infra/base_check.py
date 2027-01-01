@@ -20,6 +20,7 @@ class BaseGraphCheck:
         self.category = ""
         self.resource_types: List[str] = []
         self.connected_resources_types: List[str] = []
+        self.connection_labels: dict[str, str] = {}
         self.operator = ""
         self.attribute: Optional[str] = None
         self.attribute_value: Optional[str] = None

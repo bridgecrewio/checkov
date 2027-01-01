@@ -299,6 +299,14 @@ class GraphCheckParser(BaseGraphCheckParser):
                 check.operator = "any"
             else:
                 check.operator = raw_check.get("operator", "")
+            if check.type == SolverType.CONNECTION and "connection_labels" in raw_check:
+                labels = raw_check["connection_labels"]
+                if not isinstance(labels, dict) or not all(
+                    resource in check.connected_resources_types and isinstance(label, str) and label
+                    for resource, label in labels.items()
+                ):
+                    raise ValueError("connection_labels must map connected resource types to non-empty attribute names")
+                check.connection_labels = labels
             check.attribute = raw_check.get("attribute")
             check.attribute_value = raw_check.get("value")
 
@@ -345,6 +353,8 @@ class GraphCheckParser(BaseGraphCheckParser):
         solver = type_to_solver.get(check.type)  # type:ignore[arg-type]  # if not str will return None
         if not solver:
             raise NotImplementedError(f"solver type {check.type} with operator {check.operator} is not supported")
+        if isinstance(solver, ConnectionExistsSolver):
+            solver.connection_labels = check.connection_labels
         return solver
 
 
