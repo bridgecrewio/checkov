@@ -3,13 +3,8 @@ metadata:
   name: "Ensure that Azure Machine learning workspace is not configured with overly permissive network access"
   category: "NETWORKING"
 definition:
-  or:
-  - cond_type: "attribute"
-    resource_types: "Microsoft.MachineLearningServices/workspaces"
-    attribute: "properties.publicNetworkAccess"
-    operator: "not_exists"
-  - cond_type: "attribute"
-    resource_types: "Microsoft.MachineLearningServices/workspaces"
-    attribute: "properties.publicNetworkAccess"
-    operator: "equals"
-    value: "Disabled"
+  cond_type: "attribute"
+  resource_types: "Microsoft.MachineLearningServices/workspaces"
+  attribute: "properties.publicNetworkAccess"
+  operator: "equals"
+  value: "Disabled"
