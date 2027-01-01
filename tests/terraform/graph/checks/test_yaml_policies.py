@@ -827,3 +827,30 @@ resource "aws_db_proxy" "example" {
     report = get_policy_results(str(tmp_path), ["CKV2_AWS_5"])
     assert [record.resource for record in report.passed_checks] == ["aws_security_group.app_extra"]
     assert [record.resource for record in report.failed_checks] == ["aws_security_group.app"]
+
+
+@pytest.mark.parametrize(("condition", "attached", "unused"), [
+    ("true", "selected", "unused"),
+    ("false", "unused", "selected"),
+])
+@pytest.mark.parametrize("mixed", [False, True])
+def test_proxy_security_group_conditional_list_item(
+    tmp_path: Path, condition: str, attached: str, unused: str, mixed: bool
+) -> None:
+    (tmp_path / "main.tf").write_text(f"""
+resource "aws_security_group" "selected" {{}}
+resource "aws_security_group" "unused" {{}}
+{'resource "aws_security_group" "always" {}' if mixed else ''}
+resource "aws_db_proxy" "example" {{
+  vpc_security_group_ids = [
+    {"aws_security_group.always.id," if mixed else ""}
+    {condition} ? aws_security_group.selected.id : aws_security_group.unused.id
+  ]
+}}
+""")
+    report = get_policy_results(str(tmp_path), ["CKV2_AWS_5"])
+    expected = {f"aws_security_group.{attached}"}
+    if mixed:
+        expected.add("aws_security_group.always")
+    assert {record.resource for record in report.passed_checks} == expected
+    assert {record.resource for record in report.failed_checks} == {f"aws_security_group.{unused}"}

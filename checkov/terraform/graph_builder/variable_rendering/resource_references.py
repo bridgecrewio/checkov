@@ -50,7 +50,12 @@ class ProxyGroupReferences:
                 edge.label == "vpc_security_group_ids" and self.graph.vertices[edge.dest].block_type != BlockType.RESOURCE
                 for edge in self.graph.out_edges[index]
             )
-            if indirect or (isinstance(raw[0], str) and raw[0].startswith("${")):
+            # A conditional list item creates direct edges to both branches,
+            # even though only one ID survives rendering.
+            conditional_item = isinstance(raw[0], list) and any(
+                isinstance(item, str) and item.startswith("${") and "?" in item for item in raw[0]
+            )
+            if indirect or conditional_item or (isinstance(raw[0], str) and raw[0].startswith("${")):
                 result[index] = self._selected(index)
         return result
 
