@@ -108,3 +108,84 @@ resource "aws_lb_listener" "tcp" {
     target_group_arn = aws_lb_target_group.external_tg.arn
   }
 }
+
+# FAIL: TLS 1.0 and TLS 1.1 policies that are not on the old denylist
+resource "aws_lb_listener" "tls13_1_0" {
+  load_balancer_arn = aws_lb.example_failing.arn
+  port              = "443"
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-0-2021-06"
+  certificate_arn   = "arn:aws:acm:us-west-2:123456789012:certificate/abcdef-1234-5678-abcd-123456789012"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.example.arn
+  }
+}
+
+resource "aws_lb_listener" "tls13_1_1" {
+  load_balancer_arn = aws_lb.example_failing.arn
+  port              = "443"
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-1-2021-06"
+  certificate_arn   = "arn:aws:acm:us-west-2:123456789012:certificate/abcdef-1234-5678-abcd-123456789012"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.example.arn
+  }
+}
+
+resource "aws_lb_listener" "fs_1_1" {
+  load_balancer_arn = aws_lb.example_failing.arn
+  port              = "443"
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-FS-1-1-2019-08"
+  certificate_arn   = "arn:aws:acm:us-west-2:123456789012:certificate/abcdef-1234-5678-abcd-123456789012"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.example.arn
+  }
+}
+
+# FAIL: an unrecognised policy name cannot be assumed to be strong
+resource "aws_lb_listener" "custom_policy" {
+  load_balancer_arn = aws_lb.example_failing.arn
+  port              = "443"
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-Custom-Weak"
+  certificate_arn   = "arn:aws:acm:us-west-2:123456789012:certificate/abcdef-1234-5678-abcd-123456789012"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.example.arn
+  }
+}
+
+# PASS: forward secrecy TLS 1.2 and TLS 1.3-only families
+resource "aws_lb_listener" "fs_1_2" {
+  load_balancer_arn = aws_lb.example_passing.arn
+  port              = "443"
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-FS-1-2-Res-2020-10"
+  certificate_arn   = "arn:aws:acm:us-west-2:123456789012:certificate/abcdef-1234-5678-abcd-123456789012"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.example.arn
+  }
+}
+
+resource "aws_lb_listener" "tls13_1_3" {
+  load_balancer_arn = aws_lb.example_passing.arn
+  port              = "443"
+  protocol          = "HTTPS"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-3-2021-06"
+  certificate_arn   = "arn:aws:acm:us-west-2:123456789012:certificate/abcdef-1234-5678-abcd-123456789012"
+
+  default_action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.example.arn
+  }
+}
