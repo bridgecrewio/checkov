@@ -49,3 +49,26 @@ definition:
         attribute: "statement[?(@.effect == Allow)].actions[*]"
         operator: "jsonpath_not_equals"
         value: "*"
+    # An Allow statement with NotAction grants every action except the listed
+    # ones, so it allows full IAM privileges unless NotAction excludes iam:*
+    # (or everything, via "*"). The jsonpath below only matches NotAction
+    # values of Allow statements that exclude neither, so no match may exist.
+    - or:
+      - cond_type: "attribute"
+        resource_types:
+        - "aws_iam_policy"
+        - "aws_iam_role_policy"
+        - "aws_iam_group_policy"
+        - "aws_iam_user_policy"
+        attribute: "policy.Statement[?(@.Effect == Allow & !(@.NotAction[*] == 'iam:*' | @.NotAction[*] == \"*\"))].NotAction[*]"
+        operator: "jsonpath_not_exists"
+      - cond_type: "attribute"
+        resource_types:
+        - "aws_ssoadmin_permission_set_inline_policy"
+        attribute: "inline_policy.Statement[?(@.Effect == Allow & !(@.NotAction[*] == 'iam:*' | @.NotAction[*] == \"*\"))].NotAction[*]"
+        operator: "jsonpath_not_exists"
+      - cond_type: "attribute"
+        resource_types:
+        - "data.aws_iam_policy_document"
+        attribute: "statement[?(@.effect == Allow & !(@.not_actions[*] == 'iam:*' | @.not_actions[*] == \"*\"))].not_actions[*]"
+        operator: "jsonpath_not_exists"

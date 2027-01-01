@@ -439,3 +439,114 @@ data "aws_iam_policy_document" "fail1" {
     ]
   }
 }
+
+# Test IAM Policy with NotAction that does not exclude IAM - fail
+# Allow + NotAction grants every action except the listed ones, including iam:*
+resource "aws_iam_policy" "notaction_fail" {
+  name = "notaction_fail"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect    = "Allow"
+        NotAction = ["s3:GetObject"]
+        Resource  = "*"
+      },
+    ]
+  })
+}
+
+# Test IAM Policy with NotAction that excludes IAM - pass
+resource "aws_iam_policy" "notaction_pass" {
+  name = "notaction_pass"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect    = "Allow"
+        NotAction = ["iam:*", "s3:GetObject"]
+        Resource  = "*"
+      },
+    ]
+  })
+}
+
+# Test IAM Policy with NotAction that excludes everything - pass
+resource "aws_iam_policy" "notaction_star_pass" {
+  name = "notaction_star_pass"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect    = "Allow"
+        NotAction = ["*"]
+        Resource  = "*"
+      },
+    ]
+  })
+}
+
+# Test IAM Policy with a Deny NotAction statement - pass
+resource "aws_iam_policy" "notaction_deny_pass" {
+  name = "notaction_deny_pass"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect    = "Deny"
+        NotAction = ["s3:GetObject"]
+        Resource  = "*"
+      },
+    ]
+  })
+}
+
+# Test SSOAdmin Permissions Set Inline Policy with NotAction that does not exclude IAM - fail
+resource "aws_ssoadmin_permission_set_inline_policy" "notaction_fail" {
+  instance_arn       = aws_ssoadmin_permission_set.example.instance_arn
+  permission_set_arn = aws_ssoadmin_permission_set.example.arn
+  inline_policy      = <<POLICY
+{
+  "Statement": [
+    {
+      "NotAction": [
+        "s3:GetObject"
+      ],
+      "Effect": "Allow",
+      "Resource": "*",
+      "Sid": ""
+    }
+  ],
+  "Version": "2012-10-17"
+}
+POLICY
+}
+
+# Test IAM Policy document data type with not_actions that does not exclude IAM - fail
+data "aws_iam_policy_document" "notaction_fail" {
+  statement {
+    effect = "Allow"
+    not_actions = [
+      "s3:GetObject",
+    ]
+
+    resources = [
+      "*",
+    ]
+  }
+}
+
+# Test IAM Policy document data type with not_actions that excludes IAM - pass
+data "aws_iam_policy_document" "notaction_pass" {
+  statement {
+    effect = "Allow"
+    not_actions = [
+      "iam:*",
+      "s3:GetObject",
+    ]
+
+    resources = [
+      "*",
+    ]
+  }
+}
