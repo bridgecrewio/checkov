@@ -20,6 +20,7 @@ from checkov.common.typing import TFDefinitionKeyType
 from checkov.common.util.data_structures_utils import pickle_deepcopy
 from checkov.terraform.graph_builder.foreach.builder import ForeachBuilder
 from checkov.terraform.graph_builder.foreach.consts import VIRTUAL_RESOURCE
+from checkov.terraform.graph_builder.variable_rendering.resource_references import ProxyGroupReferences
 from checkov.terraform.graph_builder.variable_rendering.vertex_reference import TerraformVertexReference
 from checkov.terraform.modules.module_objects import TFModule, TFDefinitionKey
 from checkov.terraform.context_parsers.registry import parser_registry
@@ -95,9 +96,16 @@ class TerraformLocalGraph(LocalGraph[TerraformBlock]):
         self._connect_module_provider()
         if render_variables:
             logging.info(f"Rendering variables, graph has {len(self.vertices)} vertices and {len(self.edges)} edges")
+            # A rendered output contains only local resource names. Preserve the
+            # selected vertices before rendering, then use their final graph hashes.
+            proxy_groups = ProxyGroupReferences(self).selections()
             renderer = TerraformVariableRenderer(self)
             renderer.render_variables_from_local_graph()
             self.update_vertices_fields()
+            for i, groups in proxy_groups.items():
+                self.vertices[i].connection_targets = {
+                    "vpc_security_group_ids": [self.vertices[j].get_hash() for j in sorted(groups)]
+                }
             if strtobool(os.getenv("CHECKOV_EXPERIMENTAL_CROSS_VARIABLE_EDGES", "True")):
                 # experimental flag on building cross variable edges for terraform graph
                 logging.info("Building cross variable edges")

@@ -7,6 +7,7 @@ import warnings
 from pathlib import Path
 from typing import Any
 
+import pytest
 import yaml
 
 from checkov.common.checks_infra.checks_parser import GraphCheckParser
@@ -697,3 +698,132 @@ resource "aws_db_proxy" "example" {
     report = get_policy_results(str(tmp_path), ["CKV2_AWS_5"])
     assert not report.passed_checks
     assert {record.resource for record in report.failed_checks} == attached | dependency
+
+
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize(("expression", "selected"), [
+    ("[module.a.ids[0], module.b.ids[1]]", {"a.first", "b.second"}),
+    ("[module.a.ids[1], module.b.ids[0]]", {"a.second", "b.first"}),
+    ("concat(module.a.ids, [module.b.ids[1]])", {"a.first", "a.second", "b.second"}),
+    ("local.chosen", {"a.first", "b.second"}),
+    ("var.enabled ? module.b.ids : module.a.ids", {"b.first", "b.second"}),
+    ("[module.a.ids[1]]", {"a.second"}),
+])
+def test_proxy_security_group_module_instances(tmp_path: Path, nested: bool, expression: str, selected: set[str]) -> None:
+    groups = tmp_path / "groups"
+    groups.mkdir()
+    (groups / "main.tf").write_text("""
+resource "aws_security_group" "first" {}
+resource "aws_security_group" "second" {}
+resource "aws_security_group" "first_extra" {}
+output "ids" {
+  value = [aws_security_group.first.id, aws_security_group.second.id]
+  depends_on = [aws_security_group.first_extra]
+}
+output "tag" { value = aws_security_group.first_extra.id }
+""")
+    if nested:
+        wrapper = tmp_path / "wrapper"
+        wrapper.mkdir()
+        (wrapper / "main.tf").write_text("""
+module "inner" { source = "../groups" }
+output "ids" { value = module.inner.ids }
+output "tag" { value = module.inner.tag }
+""")
+    source = "./wrapper" if nested else "./groups"
+    (tmp_path / "main.tf").write_text(f"""
+module "a" {{ source = "{source}" }}
+module "b" {{ source = "{source}" }}
+variable "enabled" {{ default = true }}
+locals {{ chosen = [module.a.ids[0], module.b.ids[1]] }}
+resource "aws_db_proxy" "example" {{
+  vpc_security_group_ids = {expression}
+  tags = {{ A = module.a.tag, B = module.b.tag, Other = module.b.ids[0] }}
+}}
+""")
+    prefix = "module.inner." if nested else ""
+    addresses = {
+        f"{instance}.{name}": f"module.{instance}.{prefix}aws_security_group.{name}"
+        for instance in ("a", "b") for name in ("first", "second", "first_extra")
+    }
+    report = get_policy_results(str(tmp_path), ["CKV2_AWS_5"])
+    assert {record.resource for record in report.passed_checks} == {addresses[key] for key in selected}
+    assert {record.resource for record in report.failed_checks} == {addresses[key] for key in addresses.keys() - selected}
+
+
+@pytest.mark.parametrize(("instances", "left", "right"), [
+    ("count = 2", "0", "1"),
+    ('for_each = toset(["a", "b"])', '"a"', '"b"'),
+])
+def test_proxy_security_group_module_inputs(tmp_path: Path, instances: str, left: str, right: str) -> None:
+    groups = tmp_path / "groups"
+    groups.mkdir()
+    (groups / "main.tf").write_text("""
+resource "aws_security_group" "app" {}
+resource "aws_security_group" "app_extra" {}
+output "ids" { value = [aws_security_group.app.id, aws_security_group.app_extra.id] }
+""")
+    proxy = tmp_path / "proxy"
+    proxy.mkdir()
+    (proxy / "main.tf").write_text("""
+variable "ids" { type = list(string) }
+resource "aws_db_proxy" "example" { vpc_security_group_ids = var.ids }
+""")
+    (tmp_path / "main.tf").write_text(f"""
+module "groups" {{
+  source = "./groups"
+  {instances}
+}}
+module "proxy" {{
+  source = "./proxy"
+  ids = [module.groups[{left}].ids[0], module.groups[{right}].ids[1]]
+}}
+""")
+    report = get_policy_results(str(tmp_path), ["CKV2_AWS_5"])
+    assert {record.resource for record in report.passed_checks} == {
+        f"module.groups[{left}].aws_security_group.app", f"module.groups[{right}].aws_security_group.app_extra",
+    }
+    assert {record.resource for record in report.failed_checks} == {
+        f"module.groups[{right}].aws_security_group.app", f"module.groups[{left}].aws_security_group.app_extra",
+    }
+
+
+def test_proxy_security_group_distinct_outputs(tmp_path: Path) -> None:
+    # Distinct output names and paths give the renderer both edges. The rendered
+    # list contains both local IDs, but each belongs to only one module call.
+    for instance, output in (("a", "ids"), ("b", "other")):
+        directory = tmp_path / instance
+        directory.mkdir()
+        (directory / "main.tf").write_text(f"""
+resource "aws_security_group" "first" {{}}
+resource "aws_security_group" "second" {{}}
+output "{output}" {{ value = [aws_security_group.first.id, aws_security_group.second.id] }}
+""")
+    (tmp_path / "main.tf").write_text("""
+module "a" { source = "./a" }
+module "b" { source = "./b" }
+resource "aws_db_proxy" "example" {
+  vpc_security_group_ids = concat([module.a.ids[0]], [module.b.other[1]])
+}
+""")
+    report = get_policy_results(str(tmp_path), ["CKV2_AWS_5"])
+    assert {record.resource for record in report.passed_checks} == {
+        "module.a.aws_security_group.first", "module.b.aws_security_group.second",
+    }
+    assert {record.resource for record in report.failed_checks} == {
+        "module.a.aws_security_group.second", "module.b.aws_security_group.first",
+    }
+
+
+def test_proxy_security_group_conditional(tmp_path: Path) -> None:
+    (tmp_path / "main.tf").write_text("""
+resource "aws_security_group" "app" {}
+resource "aws_security_group" "app_extra" {}
+resource "aws_db_proxy" "example" {
+  vpc_security_group_ids = true ? [aws_security_group.app_extra.id] : [aws_security_group.app.id]
+  tags = { Name = aws_security_group.app.id }
+}
+""")
+    report = get_policy_results(str(tmp_path), ["CKV2_AWS_5"])
+    assert [record.resource for record in report.passed_checks] == ["aws_security_group.app_extra"]
+    assert [record.resource for record in report.failed_checks] == ["aws_security_group.app"]
