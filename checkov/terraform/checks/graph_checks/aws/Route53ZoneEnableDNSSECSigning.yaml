@@ -26,7 +26,47 @@ definition:
         resource_types:
         - aws_route53_zone
         connected_resource_types:
-        - aws_route53_hosted_zone_dnssec
-        - aws_route53_key_signing_key
         - aws_route53_zone_association  # This indicates a private zone that can't have DNSSEC enabled
         operator: exists
+    - and:
+      - cond_type: filter
+        attribute: resource_type
+        value:
+        - aws_route53_zone
+        operator: within
+      - cond_type: connection
+        resource_types:
+        - aws_route53_zone
+        connected_resource_types:
+        - aws_route53_hosted_zone_dnssec
+        operator: exists
+      - cond_type: attribute
+        resource_types:
+          - aws_route53_hosted_zone_dnssec
+        attribute: signing_status
+        operator: not_equals
+        value: "NOT_SIGNING"
+    - and:
+      - cond_type: filter
+        attribute: resource_type
+        value:
+        - aws_route53_zone
+        operator: within
+      - cond_type: connection
+        resource_types:
+        - aws_route53_zone
+        connected_resource_types:
+        - aws_route53_key_signing_key
+        operator: exists
+      - cond_type: connection
+        resource_types:
+        - aws_route53_key_signing_key
+        connected_resource_types:
+        - aws_route53_hosted_zone_dnssec
+        operator: exists
+      - cond_type: attribute
+        resource_types:
+          - aws_route53_hosted_zone_dnssec
+        attribute: signing_status
+        operator: not_equals
+        value: "NOT_SIGNING"
