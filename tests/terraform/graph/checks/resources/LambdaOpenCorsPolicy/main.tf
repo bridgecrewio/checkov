@@ -40,7 +40,7 @@ resource "aws_lambda_function_url" "valid_lambda_function_url_no_cors_definition
   authorization_type = "AWS_IAM"
 }
 
-resource "aws_lambda_function" "valid_lambda_function_only_allow_origins_star" {
+resource "aws_lambda_function" "invalid_lambda_function_only_allow_origins_star" {
   function_name = "example_lambda_function"
   handler       = "index.handler"
   runtime       = "nodejs14.x"
@@ -48,12 +48,29 @@ resource "aws_lambda_function" "valid_lambda_function_only_allow_origins_star" {
   filename      = "lambda_function_payload.zip"
 }
 
-resource "aws_lambda_function_url" "valid_lambda_function_url_only_allow_origins_star" {
-  function_name = aws_lambda_function.valid_lambda_function_only_allow_origins_star.function_name
+resource "aws_lambda_function_url" "invalid_lambda_function_url_only_allow_origins_star" {
+  function_name = aws_lambda_function.invalid_lambda_function_only_allow_origins_star.function_name
   cors {
     allow_origins = ["*"]
   }
   authorization_type = "AWS_IAM"
+}
+
+resource "aws_lambda_function" "invalid_lambda_function_wildcard_origin_enumerated_methods" {
+  function_name = "example_lambda_function"
+  handler       = "index.handler"
+  runtime       = "nodejs14.x"
+  role          = aws_iam_role.example_role.arn
+  filename      = "lambda_function_payload.zip"
+}
+
+resource "aws_lambda_function_url" "invalid_lambda_function_url_wildcard_origin_enumerated_methods" {
+  function_name = aws_lambda_function.invalid_lambda_function_wildcard_origin_enumerated_methods.function_name
+  cors {
+    allow_origins = ["*"]
+    allow_methods = ["GET", "POST"]
+  }
+  authorization_type = "NONE"
 }
 
 resource "aws_lambda_function" "valid_lambda_function_only_allow_methods_star" {
@@ -67,6 +84,7 @@ resource "aws_lambda_function" "valid_lambda_function_only_allow_methods_star" {
 resource "aws_lambda_function_url" "valid_lambda_function_url_only_allow_methods_star" {
   function_name = aws_lambda_function.valid_lambda_function_only_allow_methods_star.function_name
   cors {
+    allow_origins = ["https://example.com"]
     allow_methods = ["*"]
   }
   authorization_type = "AWS_IAM"

@@ -49,7 +49,7 @@ Resources:
       FunctionName: !Ref ValidLambdaFunctionNoCorsDefinition
       ServiceToken: "arn:aws:lambda:us-west-2:123456789012:function:dummy-token" # checkov:skip=CKV_SECRET_6 test secret
 
-  ValidLambdaFunctionOnlyOriginsStar:
+  InvalidLambdaFunctionWildcardOriginEnumeratedMethods:
     Type: AWS::Lambda::Function
     Properties:
       FunctionName: example_lambda_function
@@ -60,16 +60,36 @@ Resources:
         S3Bucket: example-bucket
         S3Key: lambda_function_payload.zip
 
-  ValidLambdaUrlOnlyOriginsStar:
+  InvalidLambdaUrlWildcardOriginEnumeratedMethods:
     Type: AWS::Lambda::Url
     Properties:
-      FunctionName: !Ref ValidLambdaFunctionOnlyOriginsStar
+      FunctionName: !Ref InvalidLambdaFunctionWildcardOriginEnumeratedMethods
       Cors:
         AllowOrigins:
           - "*"
         AllowMethods:
           - GET
           - POST
+      ServiceToken: "arn:aws:lambda:us-west-2:123456789012:function:dummy-token" # checkov:skip=CKV_SECRET_6 test secret
+
+  InvalidLambdaFunctionOnlyOriginsStar:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: example_lambda_function
+      Handler: index.handler
+      Runtime: nodejs14.x
+      Role: !GetAtt ExampleRole.Arn
+      Code:
+        S3Bucket: example-bucket
+        S3Key: lambda_function_payload.zip
+
+  InvalidLambdaUrlOnlyOriginsStar:
+    Type: AWS::Lambda::Url
+    Properties:
+      FunctionName: !Ref InvalidLambdaFunctionOnlyOriginsStar
+      Cors:
+        AllowOrigins:
+          - "*"
       ServiceToken: "arn:aws:lambda:us-west-2:123456789012:function:dummy-token" # checkov:skip=CKV_SECRET_6 test secret
 
   ValidLambdaFunctionOnlyMethodsStar:
