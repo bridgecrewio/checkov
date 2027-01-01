@@ -7,7 +7,7 @@ class KMSKeyWildcardPrincipal(BaseResourceCheck):
     def __init__(self):
         name = "Ensure KMS key policy does not contain wildcard (*) principal"
         id = "CKV_AWS_33"
-        supported_resources = ['aws_kms_key']
+        supported_resources = ['aws_kms_key', 'aws_kms_key_policy']
         categories = [CheckCategories.ENCRYPTION]
         super().__init__(name=name, id=id, categories=categories, supported_resources=supported_resources)
 
